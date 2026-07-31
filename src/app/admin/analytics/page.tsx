@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   BarChart3, TrendingUp, DollarSign, ShoppingBag, Star, Flame, RefreshCw, Clock, Coffee
 } from 'lucide-react';
@@ -45,7 +45,7 @@ export default function AdminAnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState('7d');
 
-  const fetchAnalytics = async () => {
+  const fetchAnalytics = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/analytics?range=${range}`);
@@ -55,9 +55,9 @@ export default function AdminAnalyticsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [range]);
 
-  useEffect(() => { fetchAnalytics(); }, [range]);
+  useEffect(() => { fetchAnalytics(); }, [fetchAnalytics]);
 
   const peakHours = data?.peakHoursData
     .filter((h) => h.orders > 0)
