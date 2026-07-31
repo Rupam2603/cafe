@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Aura icon">
+  <rect width="64" height="64" rx="16" fill="#1c1917"/>
+  <path d="M18 24h28c7 0 12 5 12 12s-5 12-12 12H28v8H18V24Zm10 8v8h16c2 0 4-2 4-4s-2-4-4-4H28Z" fill="#f59e0b"/>
+  <circle cx="46" cy="20" r="4" fill="#fb923c"/>
+</svg>

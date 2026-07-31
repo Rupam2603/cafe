@@ -1,0 +1,274 @@
+Product Requirements Document (PRD)
+Aura Artisan Cafe — Next Implementation Roadmap
+Version: 1.0
+Date: July 30, 2026
+Project: Aura Artisan Cafe & Specialty Roastery — Full-Stack Web Application
+
+Current State Summary
+The following features are already implemented:
+
+Area	Status
+Home page (Hero, Featured Items, Story, Hours)	✅ Done
+Menu page (categories, filters, dietary tags, add-to-cart modal)	✅ Done
+Cart system with order type (pickup/delivery/dine-in), tip, tax	✅ Done
+Checkout page with Razorpay payment gateway (UPI, Card, Netbanking, COD)	✅ Done
+Order success page with Razorpay signature verification	✅ Done
+Order listing & individual order detail pages	✅ Done
+Table reservations (3D & standard)	✅ Done
+Loyalty rewards page (static display)	✅ Done
+Gift cards page (client-side only, no DB)	✅ Done
+User auth (NextAuth: login, register, session)	✅ Done
+Admin dashboard (orders, reservations, inventory, analytics, staff)	✅ Done
+Socket.io server (real-time base)	✅ Done
+Prisma + SQLite database schema	✅ Done
+Gallery, About, Contact pages	✅ Done
+Priority 1 — Critical Path (High Business Impact)
+1.1 Real-Time Order Status Tracking
+Problem: Customers place orders but have no visibility on progress. Socket.io is set up but not wired to the frontend order detail page.
+
+Goal: Show live order stage (Placed → Confirmed → Preparing → Ready → Delivered) with WebSocket updates.
+
+Requirements:
+
+Order detail page (/orders/[id]) must show a live progress timeline
+Admin order management panel must allow updating order status; changes must push to the customer via Socket.io
+Animate stage transitions with smooth progress indicators
+Push browser notification when order is ready for pickup
+Acceptance Criteria:
+
+Customer sees status change within 1 second of admin update
+Progress bar moves through all stages
+Order detail page shows estimated time remaining
+1.2 Functional Loyalty Points System
+Problem: The /loyalty page is entirely static with hardcoded data (480/500 pts). The LoyaltyPoint model exists in the Prisma schema but is never written to or read from.
+
+Goal: Earn real points on every paid order, display live points balance, and allow redemption at checkout.
+
+Requirements:
+
+After every successful Razorpay payment, call /api/loyalty/earn to credit (totalAmount × LOYALTY_POINTS_PER_RUPEE) points to the user
+/loyalty page fetches real point balance and transaction history from /api/loyalty
+Loyalty redemption option at checkout: show "Redeem X points for ₹Y off" (at LOYALTY_REDEEM_RATE = 100 pts = ₹1)
+Admin can manually adjust points
+Add LoyaltyPoint records with type earned / redeemed
+Acceptance Criteria:
+
+After placing a ₹500 order, user sees +500 points on /loyalty
+Redeemed discount correctly deducts from the order total at checkout
+Points history shows per-order breakdowns
+1.3 Functional Gift Cards
+Problem: /gift-cards only generates a code client-side — codes are never persisted in DB or validated at checkout.
+
+Goal: End-to-end gift card purchase → email delivery → redemption at checkout.
+
+Requirements:
+
+Gift card purchase route at /api/gift-cards — creates a GiftCard record in Prisma with unique code, balance, sender, and recipient
+Integrate with Razorpay for gift card payment
+Email the gift card code to recipient (via nodemailer or Resend)
+At checkout, allow entry of a gift card code → validate via /api/gift-cards/redeem → deduct balance from order total
+Show remaining balance on the gift card after partial redemption
+Acceptance Criteria:
+
+Gift card code is redeemable at checkout
+Partial usage leaves remaining balance on the card
+Code expires after GiftCard.expiresAt
+1.4 User Profile — Live Data Integration
+Problem: /profile page shows hardcoded user data ("Eleanor Vance", "Member since 2024"). It does not load from the NextAuth session.
+
+Goal: Profile page reflects actual logged-in user data, order history, and loyalty tier.
+
+Requirements:
+
+Profile page reads from useSession() / NextAuth session
+Show correct name, email, avatar initials, and member-since date
+Display real order count, total spend, and loyalty tier (Bronze/Silver/Gold based on points)
+Let users update display name and contact phone number
+Avatar upload via Vercel Blob or local public folder
+Acceptance Criteria:
+
+Logged-in user sees their actual name and email
+Tier badge updates correctly based on real points balance
+Priority 2 — Growth & Engagement
+2.1 Kitchen Display System (KDS) for Admin
+Problem: Admin orders page shows a table list but there is no real-time kitchen-facing view.
+
+Goal: A dedicated /admin/kitchen display that updates in real-time as orders come in.
+
+Requirements:
+
+Full-screen card-based view: one card per active order
+Cards group items by category (Beverages / Food / Desserts)
+Color coding by urgency (e.g., >10 min → red)
+One-click status advance: Preparing → Ready
+Auto-removes cards for completed orders
+Sound alert for new orders
+Acceptance Criteria:
+
+A new customer order appears within 2 seconds on the KDS
+Staff can advance order status from the kitchen display
+2.2 Real-Time Admin Analytics Dashboard
+Problem: /admin/analytics is entirely static and hardcoded. No real sales, categories, or peak hour data is shown.
+
+Goal: Replace with live charts that query the database.
+
+Requirements:
+
+Revenue over time (daily / weekly / monthly) using Recharts or Chart.js
+Top-selling menu items by volume
+Category revenue breakdown from real order data
+Peak hour heatmap generated from orders.createdAt timestamps
+Filter by date range (today / last 7 days / this month / custom)
+KPI cards: AOV (Average Order Value), total orders, total revenue, refund rate
+Acceptance Criteria:
+
+Charts render real data from the Prisma database
+Changing the date range filter updates all charts correctly
+2.3 Order Refund Flow
+Problem: No mechanism exists for partial or full order refunds, and Razorpay's refund API exists in razorpay.ts but is never triggered.
+
+Goal: Admin can initiate refunds and they are executed via Razorpay API.
+
+Requirements:
+
+"Refund" button on individual order detail page in admin
+Partial refund modal: specify refund amount (capped at total paid)
+Call Razorpay's payments.refund() API via /api/payments/refund
+Update Order.paymentStatus to refunded or partially_refunded
+Email customer with refund confirmation and timeline (3-5 working days)
+Acceptance Criteria:
+
+Refund appears in Razorpay dashboard
+Order status updates to refunded
+Customer receives email notification
+2.4 Email & SMS Notification System
+Problem: No emails or SMS messages are sent for order confirmations, status updates, or reservations.
+
+Goal: Automated transactional email and SMS at key lifecycle events.
+
+Events to notify:
+
+Event	Channel
+Order confirmed (post-payment)	Email + SMS
+Order ready for pickup	SMS
+Order out for delivery	SMS
+Reservation confirmed	Email
+Reservation reminder (24h before)	Email + SMS
+Loyalty reward unlocked	Email
+Gift card received	Email (to recipient)
+Implementation:
+
+Email: Resend (or Nodemailer + Gmail SMTP — already in .env.local)
+SMS: Twilio (credentials already in .env.local)
+Templates: React Email components for branded HTML emails
+Acceptance Criteria:
+
+Order confirmation email arrives within 30 seconds of payment
+SMS arrives within 60 seconds of order status change
+Priority 3 — Polish & Completeness
+3.1 Route Protection & Auth Middleware
+Problem: No middleware.ts exists. Admin routes (/admin/*) and customer routes (/profile, /orders) are not protected by authentication — anyone can access them.
+
+Goal: Add Next.js middleware to enforce auth on protected routes.
+
+Requirements:
+
+Unauthenticated users visiting /admin/* → redirect to /login
+Unauthenticated users visiting /profile, /orders, /checkout → redirect to /login?callbackUrl=...
+Logged-in non-admin users visiting /admin/* → redirect to /
+Middleware must run on Edge Runtime (no Prisma)
+Acceptance Criteria:
+
+Accessing /admin while logged out redirects to login
+After logging in, user is returned to the original requested URL
+3.2 QR Code Table Ordering
+Problem: Tables exist in the DB but have no QR code flow. Dine-in order type exists but lacks table-specific ordering.
+
+Goal: Each table has a unique QR code that pre-sets the order type to dine-in with the table ID.
+
+Requirements:
+
+Admin can generate and print QR codes per table from /admin/tables
+QR code resolves to /menu?table=TABLE_ID
+When a table ID is present in the URL, cart auto-sets order type to dine-in and attaches tableId
+Order is associated with Order.tableId in the database
+KDS shows the table number for dine-in orders
+Acceptance Criteria:
+
+Scanning a table QR on mobile pre-fills order type to dine-in
+Admin sees table number on the order card in KDS
+3.3 Progressive Web App (PWA)
+Problem: No PWA configuration. No offline support, no install prompt, no push notifications.
+
+Goal: Make the website installable as an app on mobile and support basic offline browsing.
+
+Requirements:
+
+manifest.json with icon set (192×192, 512×512)
+Service worker caching: menu page, home page, and static assets
+Offline fallback page
+Push notification integration for order status updates (Web Push API)
+"Add to Home Screen" prompt
+Acceptance Criteria:
+
+Lighthouse PWA score ≥ 90
+App can be installed on Android/iOS home screen
+Menu page is accessible offline after first visit
+3.4 SEO & Schema Markup
+Problem: Pages lack structured data, proper Open Graph tags, and a sitemap.
+
+Goal: Full SEO coverage for public-facing pages.
+
+Requirements:
+
+generateMetadata() for every page (title, description, OG image, canonical)
+JSON-LD schema markup:
+Restaurant schema on home/contact pages
+Menu + MenuItem schema on menu page
+FoodEstablishment with hours and location
+sitemap.xml generated dynamically via Next.js sitemap.ts
+robots.txt blocking admin routes
+OpenGraph social preview images (1200×630) for each page
+Acceptance Criteria:
+
+Google Rich Results Test passes for Restaurant schema
+Lighthouse SEO score = 100 on home and menu pages
+Priority 4 — Long-Term / Advanced
+Feature	Description
+Multi-language (i18n)	Add next-intl for English/Hindi/Kannada support
+Subscription Coffee Plans	Monthly recurring coffee bag subscriptions via Razorpay subscriptions API
+Review & Rating System	Post-order rating (1–5 stars) with photo uploads per menu item
+Waitlist Management	When no reservation slots available, customers join a waitlist with SMS notification
+Inventory Auto-Deduction	Deduct ingredient stock when an order is marked as prepared
+Multi-location Support	Branch switcher with per-location menus and admin scopes
+Implementation Priority Matrix
+
+HIGH IMPACT
+                    │
+  1.1 Real-Time     │  1.2 Loyalty
+  Order Tracking    │  Points (Live)
+                    │
+  1.4 Profile       │  1.3 Gift Cards
+  (Live Data)       │  (Functional)
+                    │
+──────────────────────────────────────
+  LOW EFFORT        │        HIGH EFFORT
+                    │
+  3.1 Auth          │  2.1 KDS
+  Middleware        │  2.2 Analytics
+                    │  2.4 Email/SMS
+  3.4 SEO           │
+                    │  2.3 Refund Flow
+                    │
+                LOW IMPACT
+Recommended Build Order
+Auth Middleware (3.1) — Quick win, no new features, prevents security issues
+Real-Time Order Status (1.1) — Socket.io already set up, just needs wiring
+Live Loyalty System (1.2) — Schema ready, just needs API + checkout integration
+Live User Profile (1.4) — Session data already available, minimal work
+Functional Gift Cards (1.3) — DB schema ready, add API + checkout redemption
+Email Notifications (2.4) — SMTP credentials already configured in .env.local
+Admin Analytics Live Charts (2.2) — High visibility improvement for admin
+KDS (2.1) — High operational value for cafe staff
+SEO (3.4) — Required before any public launch/marketing
+PWA (3.3) — Nice-to-have for mobile customers

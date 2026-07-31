@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: #FCF7EE;
+    --foreground: #2D1F16;
+    --card: #FFFDF9;
+    --card-foreground: #2D1F16;
+    --primary: #D97706;
+    --primary-hover: #B45309;
+    --primary-foreground: #FFF7ED;
+    --secondary: #7C2D12;
+    --secondary-foreground: #FFF7ED;
+    --accent: #F59E0B;
+    --muted: #F7E7D2;
+    --muted-foreground: #7C6656;
+    --border: #E8D4B8;
+    --ring: #D97706;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: #140D09;
+    --foreground: #FFF4E8;
+    --card: #20130D;
+    --card-foreground: #FFF4E8;
+    --primary: #F59E0B;
+    --primary-hover: #FBBF24;
+    --primary-foreground: #140D09;
+    --secondary: #9A2F18;
+    --secondary-foreground: #FFF4E8;
+    --accent: #FDBA74;
+    --muted: #2C201A;
+    --muted-foreground: #D6C1A8;
+    --border: #463224;
+    --ring: #F59E0B;
+  }
+
+  /* 3D scene: html & body must allow full-height scroll */
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background-color: var(--background);
+  background-image: linear-gradient(135deg, rgba(217, 119, 6, 0.08), transparent 38%);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  overflow-x: hidden;
+  line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(44, 32, 28, 0.1);
+}
+::-webkit-scrollbar-thumb {
+  background: #C99635;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B28228;
+}
+
+/* Custom Glassmorphism Utility */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(229, 213, 197, 0.6);
+}
+
+.dark .glass-panel {
+  background: rgba(29, 21, 18, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(58, 43, 37, 0.7);
+}
+
+/* Subtle Shimmer Animation */
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-shimmer {
+  animation: shimmer 2.5s infinite;
+}
+
+/* Gold glow effect */
+.gold-glow {
+  box-shadow: 0 0 20px rgba(201, 150, 53, 0.3);
+}
+
+.dark .gold-glow {
+  box-shadow: 0 0 25px rgba(212, 163, 67, 0.25);
+}
