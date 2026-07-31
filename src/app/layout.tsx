@@ -6,6 +6,7 @@ import { AuthProvider } from '@/components/providers/auth-provider';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { CartDrawer } from '@/components/layout/cart-drawer';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 export const metadata: Metadata = {
   title: 'Aura Artisan Cafe & Specialty Roastery | Handcrafted Coffee & Gourmet Dining',
@@ -39,6 +40,7 @@ export default function RootLayout({
             </CartProvider>
           </RoleProvider>
         </AuthProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
