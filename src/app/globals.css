@@ -2,38 +2,39 @@
 
 @layer base {
   :root {
-    --background: #FCF7EE;
-    --foreground: #2D1F16;
-    --card: #FFFDF9;
-    --card-foreground: #2D1F16;
-    --primary: #D97706;
-    --primary-hover: #B45309;
-    --primary-foreground: #FFF7ED;
-    --secondary: #7C2D12;
-    --secondary-foreground: #FFF7ED;
-    --accent: #F59E0B;
-    --muted: #F7E7D2;
-    --muted-foreground: #7C6656;
-    --border: #E8D4B8;
-    --ring: #D97706;
+    /* Light premium / luxury palette — warm ivory, champagne & antique gold */
+    --background: #FBF6EE;
+    --foreground: #2B1D12;
+    --card: #FFFFFF;
+    --card-foreground: #2B1D12;
+    --primary: #B08D3E;
+    --primary-hover: #96732C;
+    --primary-foreground: #FFFCF5;
+    --secondary: #8C6D4F;
+    --secondary-foreground: #FFFCF5;
+    --accent: #C9A24B;
+    --muted: #F1E8D8;
+    --muted-foreground: #7D6A50;
+    --border: #E6D9C0;
+    --ring: #B08D3E;
     --radius: 0.75rem;
   }
 
   .dark {
-    --background: #140D09;
-    --foreground: #FFF4E8;
-    --card: #20130D;
-    --card-foreground: #FFF4E8;
-    --primary: #F59E0B;
-    --primary-hover: #FBBF24;
-    --primary-foreground: #140D09;
-    --secondary: #9A2F18;
-    --secondary-foreground: #FFF4E8;
-    --accent: #FDBA74;
-    --muted: #2C201A;
-    --muted-foreground: #D6C1A8;
-    --border: #463224;
-    --ring: #F59E0B;
+    --background: #1A130C;
+    --foreground: #F6EDDC;
+    --card: #261C12;
+    --card-foreground: #F6EDDC;
+    --primary: #C9A24B;
+    --primary-hover: #DDBE6A;
+    --primary-foreground: #1A130C;
+    --secondary: #8C6D4F;
+    --secondary-foreground: #F6EDDC;
+    --accent: #E4C878;
+    --muted: #2B2118;
+    --muted-foreground: #CBBBA0;
+    --border: #4A3B2C;
+    --ring: #C9A24B;
   }
 
   /* 3D scene: html & body must allow full-height scroll */
@@ -44,7 +45,9 @@
 
 body {
   background-color: var(--background);
-  background-image: linear-gradient(135deg, rgba(217, 119, 6, 0.08), transparent 38%);
+  background-image:
+    radial-gradient(ellipse at top left, rgba(176, 141, 62, 0.10), transparent 45%),
+    radial-gradient(ellipse at bottom right, rgba(201, 162, 75, 0.08), transparent 45%);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   overflow-x: hidden;
@@ -57,22 +60,22 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(44, 32, 28, 0.1);
+  background: rgba(233, 224, 206, 0.6);
 }
 ::-webkit-scrollbar-thumb {
-  background: #C99635;
+  background: #C4A75E;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B28228;
+  background: #AB8C44;
 }
 
 /* Custom Glassmorphism Utility */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(229, 213, 197, 0.6);
+  border: 1px solid rgba(230, 217, 192, 0.7);
 }
 
 .dark .glass-panel {
@@ -94,9 +97,112 @@ body {
 
 /* Gold glow effect */
 .gold-glow {
-  box-shadow: 0 0 20px rgba(201, 150, 53, 0.3);
+  box-shadow: 0 0 20px rgba(176, 141, 62, 0.25);
 }
 
 .dark .gold-glow {
   box-shadow: 0 0 25px rgba(212, 163, 67, 0.25);
+}
+
+/* ------------------------------------------------------------------ */
+/* Immersive 3D experience (home page)                                 */
+/* ------------------------------------------------------------------ */
+
+/* Champagne-gold gradient text used inside chapter headlines */
+.gradient-text {
+  background: linear-gradient(100deg, #d8b566 0%, #b08d3e 45%, #8a6a28 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The scrollable chapter container — custom themed scrollbar.
+   NOTE: no `scroll-behavior: smooth` here — the 3D camera rig reads exact
+   scroll positions each frame, and smooth scroll interferes with it. */
+.scroll-container {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(176, 141, 62, 0.55) rgba(255, 252, 245, 0.4);
+}
+
+.scroll-container::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-container::-webkit-scrollbar-track {
+  background: rgba(255, 252, 245, 0.4);
+}
+.scroll-container::-webkit-scrollbar-thumb {
+  background: rgba(176, 141, 62, 0.55);
+  border-radius: 4px;
+}
+.scroll-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 115, 44, 0.8);
+}
+
+/* Each scroll chapter is a full viewport slice.
+   Content is pointer-events-none by default so the 3D canvas can
+   receive hover/raycast interactions; interactive elements opt back in. */
+.chapter {
+  pointer-events: none;
+}
+
+.chapter > * {
+  pointer-events: none;
+}
+
+.chapter a,
+.chapter button {
+  pointer-events: auto;
+}
+
+/* Soft light vignette at the top/bottom so chapter text stays readable
+   over the bright 3D scene without hiding it entirely */
+.chapter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(251, 246, 238, 0.72) 0%, transparent 22%, transparent 78%, rgba(251, 246, 238, 0.72) 100%),
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(251, 246, 238, 0.42) 100%);
+  z-index: 0;
+}
+
+.chapter > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Subtle entrance animation for chapter content */
+@keyframes chapterIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chapter > * {
+    animation: chapterIn 0.8s ease both;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Aura Cafe — Brewing Moments homepage (light design system)          */
+/* ------------------------------------------------------------------ */
+
+/* Montserrat body + Playfair Display headlines (loaded via next/font) */
+.aura-home {
+  font-family: var(--font-montserrat), system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, sans-serif;
+}
+
+.aura-display {
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+}
+
+.soft-shadow {
+  box-shadow: 0 10px 30px -10px rgba(75, 54, 33, 0.08);
+}
+
+.img-radius-top {
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
 }

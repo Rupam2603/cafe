@@ -9,10 +9,10 @@ interface DisplayCaseProps {
 export function DisplayCase({ position = [0, 0, 0] }: DisplayCaseProps) {
   return (
     <group position={position}>
-      {/* Base platform */}
+      {/* Base platform — light oak */}
       <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.1, 0.6, 0.55]} />
-        <meshStandardMaterial color="#2A1808" roughness={0.5} metalness={0.05} />
+        <meshStandardMaterial color="#C9A97C" roughness={0.5} metalness={0.05} />
       </mesh>
 
       {/* Marble top inside */}

@@ -18,9 +18,9 @@ export function Decor() {
       <Bookshelf position={[-5.2, 1.2, -3.0]} />
 
       {/* Art frames on walls */}
-      <ArtFrame position={[0, 2.5, -4.9]} size={[1.2, 0.8]} color="#C8902A" />
-      <ArtFrame position={[-2.5, 2.5, -4.9]} size={[0.7, 0.9]} color="#8B4513" />
-      <ArtFrame position={[2.5, 2.5, -4.9]} size={[0.9, 0.7]} color="#2F4F4F" />
+      <ArtFrame position={[0, 2.5, -4.9]} size={[1.2, 0.8]} color="#C9A24B" />
+      <ArtFrame position={[-2.5, 2.5, -4.9]} size={[0.7, 0.9]} color="#B08D5A" />
+      <ArtFrame position={[2.5, 2.5, -4.9]} size={[0.9, 0.7]} color="#8A9A7B" />
 
       {/* Small chalkboard menu board */}
       <ChalkBoard position={[-2.5, 2.2, -4.88]} />
@@ -38,10 +38,10 @@ export function Decor() {
 function PlantPot({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
   return (
     <group position={position} scale={scale}>
-      {/* Pot */}
+      {/* Pot — warm cream terracotta */}
       <mesh position={[0, 0.18, 0]} castShadow>
         <cylinderGeometry args={[0.14, 0.11, 0.22, 10]} />
-        <meshStandardMaterial color="#8B4513" roughness={0.8} metalness={0.0} />
+        <meshStandardMaterial color="#D8B08C" roughness={0.8} metalness={0.0} />
       </mesh>
       {/* Soil */}
       <mesh position={[0, 0.29, 0]}>
@@ -73,10 +73,10 @@ function Bookshelf({ position }: { position: [number, number, number] }) {
 
   return (
     <group position={position} rotation={[0, Math.PI / 2, 0]}>
-      {/* Shelf board */}
+      {/* Shelf board — light oak */}
       <mesh position={[0, 0, 0]}>
         <boxGeometry args={[0.06, 0.6, 1.2]} />
-        <meshStandardMaterial color="#3D2010" roughness={0.6} metalness={0.02} />
+        <meshStandardMaterial color="#C9A97C" roughness={0.6} metalness={0.02} />
       </mesh>
       {/* Books */}
       {books.map((book, i) => (
@@ -101,10 +101,10 @@ function ArtFrame({ position, size, color }: {
 }) {
   return (
     <group position={position}>
-      {/* Frame */}
+      {/* Frame — champagne wood */}
       <mesh>
         <boxGeometry args={[size[0] + 0.06, size[1] + 0.06, 0.025]} />
-        <meshStandardMaterial color="#3D2010" roughness={0.5} metalness={0.15} />
+        <meshStandardMaterial color="#C9A97C" roughness={0.5} metalness={0.2} />
       </mesh>
       {/* Canvas */}
       <mesh position={[0, 0, 0.015]}>
@@ -123,10 +123,10 @@ function ChalkBoard({ position }: { position: [number, number, number] }) {
         <boxGeometry args={[1.1, 0.7, 0.04]} />
         <meshStandardMaterial color="#1A3020" roughness={0.95} />
       </mesh>
-      {/* Chalk frame */}
+      {/* Chalk frame — warm caramel */}
       <mesh>
         <boxGeometry args={[1.14, 0.74, 0.03]} />
-        <meshStandardMaterial color="#5C3820" roughness={0.5} metalness={0.1} wireframe={false} />
+        <meshStandardMaterial color="#B08D5A" roughness={0.5} metalness={0.1} wireframe={false} />
       </mesh>
     </group>
   );
@@ -138,12 +138,12 @@ function HangingPlant({ position }: { position: [number, number, number] }) {
       {/* String */}
       <mesh position={[0, -0.15, 0]}>
         <cylinderGeometry args={[0.005, 0.005, 0.3, 4]} />
-        <meshStandardMaterial color="#4A3020" />
+        <meshStandardMaterial color="#8A6A42" />
       </mesh>
-      {/* Pot */}
+      {/* Pot — soft terracotta */}
       <mesh position={[0, -0.4, 0]}>
         <cylinderGeometry args={[0.09, 0.07, 0.14, 8]} />
-        <meshStandardMaterial color="#C06030" roughness={0.7} />
+        <meshStandardMaterial color="#D8A878" roughness={0.7} />
       </mesh>
       {/* Hanging vines */}
       {[0, 1, 2, 3].map((i) => (
@@ -159,10 +159,10 @@ function HangingPlant({ position }: { position: [number, number, number] }) {
 function CondimentTray({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
-      {/* Tray */}
+      {/* Tray — light oak */}
       <mesh>
         <boxGeometry args={[0.4, 0.02, 0.18]} />
-        <meshStandardMaterial color="#4A2810" roughness={0.4} metalness={0.08} />
+        <meshStandardMaterial color="#C9A97C" roughness={0.4} metalness={0.1} />
       </mesh>
       {/* Salt shaker */}
       <mesh position={[-0.12, 0.07, 0]}>

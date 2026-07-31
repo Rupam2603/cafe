@@ -4,9 +4,14 @@ import React, { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Eye, EyeOff, Lock, Mail, User, Shield } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail, User, Shield, Coffee } from 'lucide-react';
+import { AuraFooter } from '@/components/aura/aura-footer';
 
-type Role = 'admin' | 'staff';
+type Role = 'admin' | 'staff' | 'customer';
+
+/** Warm cafe interior backdrop (shared by the login + register design). */
+const CAFE_BG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuD1D_P1LyjoGqbclZGYEllqKtibNbPDmHZuYre43Yy7n4kWzHiXaPHcBWqYBUeVLHn9PA9CPMDi1W-Ll70HJ3DwT00PMZlcB9AvxctdHXONQxPzRb0XLM-3UFBDDD-_vaQI_LCGwV_adFa66QJYUQppuE6QB26a7lNwxIqmfEiX7YiKXYHVSyfELw5OU3eAm7Izp67DZ5-WipN2iS7uoaJrztZvF4134va8Vd7fmleMItAKeNefUk7j_g';
 
 interface LoginFormProps {
   defaultRole?: Role;
@@ -24,6 +29,14 @@ export default function LoginForm({ defaultRole = 'admin' }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [formError, setFormError] = useState('');
+
+  const goBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push('/');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,6 +65,11 @@ export default function LoginForm({ defaultRole = 'admin' }: LoginFormProps) {
   };
 
   const roleLabels: Record<Role, { label: string; icon: React.ReactNode; description: string }> = {
+    customer: {
+      label: 'Customer',
+      icon: <Coffee className="w-5 h-5" />,
+      description: 'Order online, earn Aura Points, track orders',
+    },
     admin: {
       label: 'Admin',
       icon: <Shield className="w-5 h-5" />,
@@ -65,178 +83,189 @@ export default function LoginForm({ defaultRole = 'admin' }: LoginFormProps) {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Role Selector */}
-        <div className="mb-6">
-          <div className="flex gap-2 bg-stone-100 dark:bg-stone-900 rounded-xl p-1">
-            {(['admin', 'staff'] as Role[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRole(r)}
-                className={`flex-1 flex flex-col items-center gap-2 px-4 py-3 rounded-lg transition-all ${
-                  role === r
-                    ? 'bg-white dark:bg-stone-800 shadow-md'
-                    : 'text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200'
-                }`}
-              >
-                <span className="flex items-center justify-center w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
-                  {roleLabels[r].icon}
-                </span>
-                <span className="text-xs font-semibold">{roleLabels[r].label}</span>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 text-center px-2">
-                  {roleLabels[r].description}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
+    <div className="aura-home relative flex min-h-screen flex-col bg-[#fcf9f4] text-[#1c1c19]">
+      {/* Full-bleed cafe background + overlay */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${CAFE_BG})` }}
+        />
+        <div className="absolute inset-0 bg-[#4b3621]/25 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#fcf9f4]/30 via-transparent to-[#fcf9f4]/50" />
+      </div>
 
-        {/* Login Card */}
-        <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl p-8 border border-stone-200 dark:border-stone-800">
-          <div className="text-center mb-8">
-            <Link href="/" className="inline-flex items-center gap-2 text-2xl font-bold text-stone-900 dark:text-stone-100 mb-4">
-              <span className="text-amber-600 dark:text-amber-400">AURA</span>
-              <span>Artisan Roastery</span>
-            </Link>
-            <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
-              Welcome back
-            </h1>
-            <p className="text-stone-500 dark:text-stone-400 mt-1">
-              Sign in to your {roleLabels[role].label.toLowerCase()} account
-            </p>
-          </div>
+      {/* Back to home */}
+      <button
+        type="button"
+        onClick={goBack}
+        aria-label="Go back to home"
+        className="absolute left-5 top-5 z-20 inline-flex items-center gap-2 rounded-full border border-[rgba(252,249,244,0.6)] bg-[rgba(252,249,244,0.85)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#33210d] shadow-[0_10px_30px_-10px_rgba(75,54,33,0.2)] backdrop-blur-[8px] transition hover:bg-[#f6f3ee] active:scale-95"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to Home
+      </button>
 
-          {error && (
-            <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400 text-sm">
-              {error === 'CredentialsSignin'
-                ? 'Invalid email or password'
-                : 'Authentication failed. Please try again.'}
-            </div>
-          )}
-
-          {formError && (
-            <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400 text-sm">
-              {formError}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-stone-200 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
-                  placeholder="you@example.com"
-                  disabled={isLoading}
-                />
-              </div>
+      {/* Centered auth card */}
+      <main className="relative z-10 flex flex-1 items-center justify-center px-5 py-16">
+        <div className="w-full max-w-md">
+          <div className="rounded-xl border border-[rgba(252,249,244,0.5)] bg-[rgba(252,249,244,0.9)] p-8 shadow-[0_20px_60px_rgba(75,54,33,0.28)] backdrop-blur-[12px]">
+            <div className="mb-8 text-center">
+              <Link href="/" className="aura-display mb-3 inline-block text-3xl font-bold tracking-tight text-[#33210d]">
+                Aura Cafe
+              </Link>
+              <h1 className="text-2xl font-semibold text-[#1c1c19]">Welcome back</h1>
+              <p className="mt-1 text-sm text-[#4e453d]">
+                Sign in to your account
+              </p>
             </div>
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate_y-1/2 w-5 h-5 text-stone-400" />
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-12 py-3 border border-stone-200 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
-                  placeholder="••••••••"
-                  disabled={isLoading}
-                />
+            {/* Role tabs */}
+            <div className="mb-6 grid grid-cols-3 gap-1.5 rounded-lg bg-[#f6f3ee] p-1.5">
+              {(['customer', 'admin', 'staff'] as Role[]).map((r) => (
                 <button
+                  key={r}
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+                  onClick={() => setRole(r)}
+                  className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.05em] transition-all ${
+                    role === r
+                      ? 'bg-[#4b3621] text-[#efe0cd] shadow-sm'
+                      : 'text-[#4e453d] hover:text-[#33210d]'
+                  }`}
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {roleLabels[r].icon}
+                  <span>{roleLabels[r].label}</span>
                 </button>
+              ))}
+            </div>
+
+            {(error || formError) && (
+              <div className="mb-4 rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] p-3 text-sm text-[#8a1a1a]">
+                {error === 'CredentialsSignin'
+                  ? 'Invalid email or password'
+                  : formError || 'Authentication failed. Please try again.'}
               </div>
-            </div>
+            )}
 
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500"
-                />
-                <span className="text-sm text-stone-600 dark:text-stone-400">Remember me</span>
-              </label>
-              <Link
-                href="/forgot-password"
-                className="text-sm font-medium text-amber-600 dark:text-amber-400 hover:underline"
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[#4e453d]">
+                  Email Address
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7a7065]" />
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] py-3 pl-11 pr-4 text-[#1c1c19] placeholder:text-[#7a7065] transition focus:border-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]/20"
+                    placeholder="you@example.com"
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-[#4e453d]">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7a7065]" />
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] py-3 pl-11 pr-12 text-[#1c1c19] placeholder:text-[#7a7065] transition focus:border-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]/20"
+                    placeholder="••••••••"
+                    disabled={isLoading}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7a7065] hover:text-[#33210d]"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input type="checkbox" className="h-4 w-4 rounded border-[#d2c4ba] accent-[#4b3621]" />
+                  <span className="text-sm text-[#4e453d]">Remember me</span>
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="text-sm font-medium text-[#4b3621] hover:underline"
+                >
+                  Forgot?
+                </Link>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#4b3621] px-6 py-3 text-sm font-semibold uppercase tracking-[0.06em] text-[#efe0cd] transition hover:bg-[#33210d] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Forgot password?
-              </Link>
+                {isLoading ? (
+                  <>
+                    <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24">
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                        fill="none"
+                      />
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      />
+                    </svg>
+                    Signing in...
+                  </>
+                ) : (
+                  'Sign In'
+                )}
+              </button>
+            </form>
+
+            <div className="mt-6 text-center">
+              <p className="text-sm text-[#4e453d]">
+                New to Aura?{' '}
+                <Link href="/register" className="font-semibold text-[#4b3621] hover:underline">
+                  Create an account
+                </Link>
+              </p>
             </div>
+          </div>
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {isLoading ? (
-                <>
-                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                      fill="none"
-                    />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    />
-                  </svg>
-                  Signing in...
-                </>
-              ) : (
-                'Sign In'
-              )}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-stone-500 dark:text-stone-400">
-              Don&apos;t have an account?{' '}
-              <Link href="/register" className="font-medium text-amber-600 dark:text-amber-400 hover:underline">
-                Sign up
-              </Link>
-            </p>
+          {/* Demo Credentials */}
+          <div className="mt-6 rounded-xl border border-[rgba(252,249,244,0.6)] bg-[rgba(246,243,238,0.85)] p-4 text-sm text-[#4e453d] backdrop-blur-[8px]">
+            <p className="mb-2 font-semibold text-[#33210d]">Demo Credentials:</p>
+            <div className="space-y-1 font-mono text-xs">
+              <p><strong>Admin:</strong> admin@aura.cafe / password123</p>
+              <p><strong>Staff:</strong> staff@aura.cafe / password123</p>
+              <p><strong>Customer:</strong> customer@aura.cafe / password123</p>
+            </div>
           </div>
         </div>
+      </main>
 
-        {/* Demo Credentials */}
-        <div className="mt-6 p-4 bg-stone-100 dark:bg-stone-900 rounded-xl text-sm text-stone-600 dark:text-stone-400">
-          <p className="font-semibold text-stone-900 dark:text-stone-100 mb-2">Demo Credentials:</p>
-          <div className="space-y-1 font-mono text-xs">
-            <p><strong>Admin:</strong> admin@aura.cafe / password123</p>
-            <p><strong>Staff:</strong> staff@aura.cafe / password123</p>
-          </div>
-        </div>
+      {/* Footer */}
+      <div className="relative z-10">
+        <AuraFooter />
       </div>
     </div>
   );

@@ -58,14 +58,25 @@ export async function GET() {
   }
 }
 
-// POST /api/loyalty — earn or redeem points (server-side call)
+// POST /api/loyalty — earn or redeem points (server-side call; admin adjustments)
 export async function POST(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
     const { userId, orderId, type, points, description } = body;
 
     if (!userId || !type || !points || !description) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    // Users may only adjust their own points; admins may adjust anyone's.
+    const isAdmin = session.user.role === 'admin';
+    if (userId !== session.user.id && !isAdmin) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const loyaltyPoint = await prisma.loyaltyPoint.create({

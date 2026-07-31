@@ -75,7 +75,7 @@ export async function POST(request: Request) {
         description: body.description,
         price: parseFloat(body.price),
         category: body.category,
-        image: body.image || 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=800&q=80',
+        image: body.image || 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=1200&q=85',
         available: body.available ?? true,
         dietary: body.dietary || '',
         calories: body.calories ? parseInt(body.calories) : null,

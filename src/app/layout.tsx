@@ -1,11 +1,26 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { Playfair_Display, Montserrat } from 'next/font/google';
 import { CartProvider } from '@/components/providers/cart-provider';
 import { RoleProvider } from '@/components/providers/role-provider';
 import { AuthProvider } from '@/components/providers/auth-provider';
-import { Header } from '@/components/layout/header';
-import { Footer } from '@/components/layout/footer';
+import { HeaderGate } from '@/components/layout/header-gate';
+import { FooterGate } from '@/components/layout/footer-gate';
 import { CartDrawer } from '@/components/layout/cart-drawer';
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-playfair',
+  weight: ['600', '700'],
+  display: 'swap',
+});
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  variable: '--font-montserrat',
+  weight: ['400', '600'],
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Aura Artisan Cafe & Specialty Roastery | Handcrafted Coffee & Gourmet Dining',
@@ -27,14 +42,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="antialiased min-h-screen flex flex-col selection:bg-amber-500 selection:text-stone-950">
+    <html lang="en" className={`${playfair.variable} ${montserrat.variable}`}>
+      <body className="antialiased flex min-h-screen flex-col bg-[#fcf9f4] text-[#1c1c19] selection:bg-[#4b3621] selection:text-[#efe0cd]">
         <AuthProvider>
           <RoleProvider>
             <CartProvider>
-              <Header />
+              <HeaderGate />
               <main className="flex-1">{children}</main>
-              <Footer />
+              <FooterGate />
               <CartDrawer />
             </CartProvider>
           </RoleProvider>

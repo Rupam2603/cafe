@@ -15,7 +15,7 @@ export async function GET() {
     const [user, orders, loyaltyPoints] = await Promise.all([
       prisma.user.findUnique({
         where: { id: session.user.id },
-        select: { id: true, name: true, email: true, image: true, role: true, createdAt: true },
+        select: { id: true, name: true, email: true, image: true, phone: true, role: true, createdAt: true },
       }),
       prisma.order.findMany({
         where: { userId: session.user.id },
@@ -32,7 +32,8 @@ export async function GET() {
 
     const totalOrders = await prisma.order.count({ where: { userId: session.user.id } });
     const totalSpend = await prisma.order.aggregate({
-      where: { userId: session.user.id, paymentStatus: 'paid' },
+      // Count all non-cancelled orders (including COD) toward total spend.
+      where: { userId: session.user.id, status: { not: 'cancelled' } },
       _sum: { totalAmount: true },
     });
 
@@ -67,12 +68,15 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json();
-    const { name } = body;
+    const { name, phone } = body;
 
     const updated = await prisma.user.update({
       where: { id: session.user.id },
-      data: { name: name || undefined },
-      select: { id: true, name: true, email: true, image: true, role: true },
+      data: {
+        name: typeof name === 'string' && name.trim() ? name.trim() : undefined,
+        phone: typeof phone === 'string' && phone.trim() ? phone.trim() : undefined,
+      },
+      select: { id: true, name: true, email: true, image: true, phone: true, role: true },
     });
 
     return NextResponse.json({ success: true, user: updated });

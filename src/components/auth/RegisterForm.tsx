@@ -3,23 +3,37 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Eye, EyeOff, Lock, Mail, User, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail, User, CheckCircle2, Coffee, ChevronDown } from 'lucide-react';
+import { AuraFooter } from '@/components/aura/aura-footer';
 
 interface RegisterFormProps {
-  defaultRole?: 'admin' | 'staff';
+  defaultRole?: 'admin' | 'staff' | 'customer';
 }
 
-export default function RegisterForm({ defaultRole = 'admin' }: RegisterFormProps) {
+/** Warm cafe interior backdrop (shared by the login + register design). */
+const CAFE_BG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuD1D_P1LyjoGqbclZGYEllqKtibNbPDmHZuYre43Yy7n4kWzHiXaPHcBWqYBUeVLHn9PA9CPMDi1W-Ll70HJ3DwT00PMZlcB9AvxctdHXONQxPzRb0XLM-3UFBDDD-_vaQI_LCGwV_adFa66QJYUQppuE6QB26a7lNwxIqmfEiX7YiKXYHVSyfELw5OU3eAm7Izp67DZ5-WipN2iS7uoaJrztZvF4134va8Vd7fmleMItAKeNefUk7j_g';
+
+export default function RegisterForm({ defaultRole = 'customer' }: RegisterFormProps) {
   const router = useRouter();
-  const [role, setRole] = useState<'admin' | 'staff'>(defaultRole);
+  const [role, setRole] = useState<'admin' | 'staff' | 'customer'>(defaultRole);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [favoriteBrew, setFavoriteBrew] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+
+  const goBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push('/');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +77,12 @@ export default function RegisterForm({ defaultRole = 'admin' }: RegisterFormProp
     }
   };
 
-  const roleLabels: Record<'admin' | 'staff', { label: string; icon: React.ReactNode; description: string }> = {
+  const roleLabels: Record<'admin' | 'staff' | 'customer', { label: string; icon: React.ReactNode; description: string }> = {
+    customer: {
+      label: 'Customer',
+      icon: <Coffee className="w-5 h-5" />,
+      description: 'Order online, earn Aura Points, track orders',
+    },
     admin: {
       label: 'Admin',
       icon: <CheckCircle2 className="w-5 h-5" />,
@@ -78,76 +97,102 @@ export default function RegisterForm({ defaultRole = 'admin' }: RegisterFormProp
 
   if (success) {
     return (
-      <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex items-center justify-center p-4">
-        <div className="w-full max-w-md text-center">
-          <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl p-8 border border-stone-200 dark:border-stone-800">
-            <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle2 className="w-8 h-8 text-green-600 dark:text-green-400" />
+      <div className="aura-home relative flex min-h-screen flex-col bg-[#fcf9f4] text-[#1c1c19]">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url(${CAFE_BG})` }}
+          />
+          <div className="absolute inset-0 bg-[#4b3621]/25 mix-blend-multiply" />
+        </div>
+        <main className="relative z-10 flex flex-1 items-center justify-center px-5 py-16">
+          <div className="w-full max-w-md rounded-xl border border-[rgba(252,249,244,0.5)] bg-[rgba(252,249,244,0.9)] p-8 text-center shadow-[0_20px_60px_rgba(75,54,33,0.28)] backdrop-blur-[12px]">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#d5e9bf]">
+              <CheckCircle2 className="h-8 w-8 text-[#1a290d]" />
             </div>
-            <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100 mb-2">Account Created!</h1>
-            <p className="text-stone-500 dark:text-stone-400 mb-6">Your account has been created successfully. Redirecting to login...</p>
-            <Link href="/login" className="text-amber-600 dark:text-amber-400 font-medium hover:underline">
+            <h1 className="aura-display text-2xl font-bold text-[#1c1c19]">Account Created!</h1>
+            <p className="mb-6 mt-2 text-[#4e453d]">Welcome to the Aura community. Redirecting to login...</p>
+            <Link href="/login" className="text-sm font-semibold text-[#4b3621] hover:underline">
               Go to Login
             </Link>
           </div>
+        </main>
+        <div className="relative z-10">
+          <AuraFooter />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Role Selector */}
-        <div className="mb-6">
-          <div className="flex gap-2 bg-stone-100 dark:bg-stone-900 rounded-xl p-1">
-            {(['admin', 'staff'] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRole(r)}
-                className={`flex-1 flex flex-col items-center gap-2 px-4 py-3 rounded-lg transition-all ${
-                  role === r
-                    ? 'bg-white dark:bg-stone-800 shadow-md'
-                    : 'text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200'
-                }`}
-              >
-                <span className="flex items-center justify-center w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
-                  {roleLabels[r].icon}
-                </span>
-                <span className="text-xs font-semibold">{roleLabels[r].label}</span>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 text-center px-2">
-                  {roleLabels[r].description}
-                </span>
-              </button>
-            ))}
-          </div>
+    <div className="aura-home relative flex min-h-screen flex-col bg-[#fcf9f4] text-[#1c1c19]">
+      {/* Full-bleed cafe background + overlay */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${CAFE_BG})` }}
+        />
+        <div className="absolute inset-0 bg-[#4b3621]/25 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#fcf9f4]/30 via-transparent to-[#fcf9f4]/50" />
+      </div>
+
+      {/* Back to home */}
+      <button
+        type="button"
+        onClick={goBack}
+        aria-label="Go back to home"
+        className="absolute left-5 top-5 z-20 inline-flex items-center gap-2 rounded-full border border-[rgba(252,249,244,0.6)] bg-[rgba(252,249,244,0.85)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#33210d] shadow-[0_10px_30px_-10px_rgba(75,54,33,0.2)] backdrop-blur-[8px] transition hover:bg-[#f6f3ee] active:scale-95"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to Home
+      </button>
+
+      <main className="relative z-10 flex flex-1 items-center justify-center px-5 py-16">
+        <div className="w-full max-w-md">
+          {/* Role Selector */}
+        <div className="mb-6 grid grid-cols-3 gap-1.5 rounded-lg bg-[#f6f3ee] p-1.5">
+          {(['customer', 'admin', 'staff'] as const).map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setRole(r)}
+              className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.05em] transition-all ${
+                role === r
+                  ? 'bg-[#4b3621] text-[#efe0cd] shadow-sm'
+                  : 'text-[#4e453d] hover:text-[#33210d]'
+              }`}
+            >
+              {roleLabels[r].icon}
+              <span>{roleLabels[r].label}</span>
+            </button>
+          ))}
         </div>
 
         {/* Register Card */}
-        <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl p-8 border border-stone-200 dark:border-stone-800">
+        <div className="rounded-xl border border-[rgba(252,249,244,0.5)] bg-[rgba(252,249,244,0.9)] p-8 shadow-[0_20px_60px_rgba(75,54,33,0.28)] backdrop-blur-[12px]">
           <div className="text-center mb-8">
-            <Link href="/" className="inline-flex items-center gap-2 text-2xl font-bold text-stone-900 dark:text-stone-100 mb-4">
-              <span className="text-amber-600 dark:text-amber-400">AURA</span>
-              <span>Artisan Roastery</span>
+            <Link href="/" className="aura-display mb-3 inline-block text-3xl font-bold tracking-tight text-[#33210d]">
+              Aura Cafe
             </Link>
-            <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">Create an account</h1>
-            <p className="text-stone-500 dark:text-stone-400 mt-1">Join {roleLabels[role].label.toLowerCase()} community</p>
+            <h1 className="text-2xl font-semibold text-[#1c1c19]">Join our community</h1>
+            <p className="mt-1 text-sm text-[#4e453d]">
+              Exclusive brews, Aura Points, and members-only perks
+            </p>
           </div>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400 text-sm">
+            <div className="mb-4 rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] p-3 text-sm text-[#8a1a1a]">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+              <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-[#4e453d]">
                 Full Name
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
+                <User className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7a7065]" />
                 <input
                   id="name"
                   name="name"
@@ -156,7 +201,7 @@ export default function RegisterForm({ defaultRole = 'admin' }: RegisterFormProp
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-stone-200 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                  className="w-full rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] py-3 pl-11 pr-4 text-[#1c1c19] placeholder:text-[#7a7065] transition focus:border-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]/20"
                   placeholder="John Doe"
                   disabled={isLoading}
                 />
@@ -164,11 +209,11 @@ export default function RegisterForm({ defaultRole = 'admin' }: RegisterFormProp
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+              <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[#4e453d]">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
+                <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7a7065]" />
                 <input
                   id="email"
                   name="email"
@@ -177,19 +222,45 @@ export default function RegisterForm({ defaultRole = 'admin' }: RegisterFormProp
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-stone-200 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                  className="w-full rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] py-3 pl-11 pr-4 text-[#1c1c19] placeholder:text-[#7a7065] transition focus:border-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]/20"
                   placeholder="you@example.com"
                   disabled={isLoading}
                 />
               </div>
             </div>
 
+            {/* Favorite Brew */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+              <label htmlFor="favoriteBrew" className="mb-1.5 block text-sm font-medium text-[#4e453d]">
+                Favorite Brew
+              </label>
+              <div className="relative">
+                <select
+                  id="favoriteBrew"
+                  name="favoriteBrew"
+                  value={favoriteBrew}
+                  onChange={(e) => setFavoriteBrew(e.target.value)}
+                  className="w-full appearance-none rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] py-3 pl-4 pr-10 text-[#1c1c19] transition focus:border-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]/20"
+                  disabled={isLoading}
+                >
+                  <option value="">Select your go-to brew</option>
+                  <option>Espresso</option>
+                  <option>Pour Over</option>
+                  <option>Cold Brew</option>
+                  <option>Latte</option>
+                  <option>Cappuccino</option>
+                  <option>Artisanal Tea</option>
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7a7065]" />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-[#4e453d]">
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
+                <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7a7065]" />
                 <input
                   id="password"
                   name="password"
@@ -198,7 +269,7 @@ export default function RegisterForm({ defaultRole = 'admin' }: RegisterFormProp
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-12 py-3 border border-stone-200 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                  className="w-full rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] py-3 pl-11 pr-12 text-[#1c1c19] placeholder:text-[#7a7065] transition focus:border-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]/20"
                   placeholder="••••••••"
                   disabled={isLoading}
                   minLength={6}
@@ -206,19 +277,20 @@ export default function RegisterForm({ defaultRole = 'admin' }: RegisterFormProp
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7a7065] hover:text-[#33210d]"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+              <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-[#4e453d]">
                 Confirm Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
+                <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7a7065]" />
                 <input
                   id="confirmPassword"
                   name="confirmPassword"
@@ -227,7 +299,7 @@ export default function RegisterForm({ defaultRole = 'admin' }: RegisterFormProp
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-stone-200 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                  className="w-full rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] py-3 pl-11 pr-4 text-[#1c1c19] placeholder:text-[#7a7065] transition focus:border-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]/20"
                   placeholder="••••••••"
                   disabled={isLoading}
                 />
@@ -237,31 +309,37 @@ export default function RegisterForm({ defaultRole = 'admin' }: RegisterFormProp
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#4b3621] px-6 py-3 text-sm font-semibold uppercase tracking-[0.06em] text-[#efe0cd] transition hover:bg-[#33210d] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? (
                 <>
-                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                  <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
-                  Creating account...
+                  Joining...
                 </>
               ) : (
-                'Create Account'
+                'Join the Community'
               )}
             </button>
           </form>
 
           <div className="mt-6 text-center">
-            <p className="text-stone-500 dark:text-stone-400">
+            <p className="text-sm text-[#4e453d]">
               Already have an account?{' '}
-              <Link href="/login" className="font-medium text-amber-600 dark:text-amber-400 hover:underline">
+              <Link href="/login" className="font-semibold text-[#4b3621] hover:underline">
                 Sign in
               </Link>
             </p>
           </div>
         </div>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <div className="relative z-10">
+        <AuraFooter />
       </div>
     </div>
   );

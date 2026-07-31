@@ -27,51 +27,51 @@ export function CartDrawer() {
   if (!isCartOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-stone-950/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-[#33210d]/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-300">
       <div className="absolute inset-0" onClick={() => setIsCartOpen(false)} />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-stone-50 dark:bg-stone-900 border-l border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col">
+        <div className="w-screen max-w-md flex flex-col border-l border-[#e8e4dd] bg-[#fcf9f4] shadow-2xl">
           {/* Header */}
-          <div className="p-5 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between bg-white dark:bg-stone-900">
+          <div className="flex items-center justify-between border-b border-[#e8e4dd] bg-[#fcf9f4] p-5">
             <div className="flex items-center gap-2.5">
-              <ShoppingBag className="w-5 h-5 text-amber-500" />
-              <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Your Artisan Order</h2>
-              <span className="bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-semibold px-2 py-0.5 rounded-full">
+              <ShoppingBag className="h-5 w-5 text-[#4b3621]" />
+              <h2 className="aura-display text-lg font-bold text-[#33210d]">Your Artisan Order</h2>
+              <span className="rounded-full bg-[#efe0cd] px-2 py-0.5 text-xs font-semibold text-[#4b3621]">
                 {items.length} {items.length === 1 ? 'item' : 'items'}
               </span>
             </div>
             <button
               onClick={() => setIsCartOpen(false)}
-              className="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition"
+              className="rounded-xl p-2 text-[#7a7065] transition hover:bg-[#efe0cd] hover:text-[#33210d]"
             >
-              <X className="w-5 h-5" />
+              <X className="h-5 w-5" />
             </button>
           </div>
 
           {/* Order Type Toggle */}
-          <div className="p-4 bg-stone-100 dark:bg-stone-950 border-b border-stone-200 dark:border-stone-800">
-            <div className="grid grid-cols-2 gap-2 bg-stone-200 dark:bg-stone-900 p-1 rounded-xl">
+          <div className="border-b border-[#e8e4dd] bg-[#f0ede9] p-4">
+            <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#e5e2dd] p-1">
               <button
                 onClick={() => setOrderType('pickup')}
-                className={`flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-semibold transition ${
+                className={`flex items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition ${
                   orderType === 'pickup'
-                    ? 'bg-amber-500 text-stone-950 shadow-xs'
-                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                    ? 'bg-[#4b3621] text-[#efe0cd] shadow-xs'
+                    : 'text-[#4e453d] hover:text-[#33210d]'
                 }`}
               >
-                <Store className="w-3.5 h-3.5" />
+                <Store className="h-3.5 w-3.5" />
                 Counter Pickup
               </button>
               <button
                 onClick={() => setOrderType('delivery')}
-                className={`flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-semibold transition ${
+                className={`flex items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition ${
                   orderType === 'delivery'
-                    ? 'bg-amber-500 text-stone-950 shadow-xs'
-                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                    ? 'bg-[#4b3621] text-[#efe0cd] shadow-xs'
+                    : 'text-[#4e453d] hover:text-[#33210d]'
                 }`}
               >
-                <Truck className="w-3.5 h-3.5" />
+                <Truck className="h-3.5 w-3.5" />
                 Local Delivery
               </button>
             </div>
@@ -80,17 +80,17 @@ export function CartDrawer() {
           {/* Item List */}
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
             {items.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
-                <div className="w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 mb-2">
-                  <Coffee className="w-8 h-8" />
+              <div className="h-full flex flex-col items-center justify-center space-y-3 p-6 text-center">
+                <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-[#efe0cd] text-[#4b3621]">
+                  <Coffee className="h-8 w-8" />
                 </div>
-                <h3 className="font-serif text-lg font-semibold text-stone-800 dark:text-stone-200">Your cart is empty</h3>
-                <p className="text-sm text-stone-500 dark:text-stone-400 max-w-xs">
+                <h3 className="aura-display text-lg font-semibold text-[#33210d]">Your cart is empty</h3>
+                <p className="max-w-xs text-sm text-[#4e453d]">
                   Discover our single-origin coffees, handcrafted teas, and freshly baked viennoiserie.
                 </p>
                 <button
                   onClick={() => setIsCartOpen(false)}
-                  className="mt-4 bg-amber-600 hover:bg-amber-700 text-white font-medium text-sm px-5 py-2.5 rounded-xl transition shadow"
+                  className="mt-4 rounded-xl bg-[#4b3621] px-5 py-2.5 text-sm font-medium text-[#efe0cd] shadow transition hover:bg-[#33210d]"
                 >
                   Explore Menu
                 </button>
@@ -105,9 +105,9 @@ export function CartDrawer() {
                 return (
                   <div
                     key={item.id}
-                    className="p-3.5 rounded-2xl bg-white dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700/60 shadow-xs flex gap-3.5 items-center"
+                    className="flex items-center gap-3.5 rounded-2xl border border-[#e8e4dd] bg-[#fcf9f4] p-3.5 shadow-xs"
                   >
-                    <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-stone-100 dark:bg-stone-900">
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#f0ede9]">
                       <Image
                         src={item.image}
                         alt={item.name}
@@ -117,43 +117,43 @@ export function CartDrawer() {
                       />
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-sm text-stone-900 dark:text-stone-100 truncate">{item.name}</h4>
-                      <p className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="truncate text-sm font-semibold text-[#33210d]">{item.name}</h4>
+                      <p className="text-xs font-medium text-[#4b3621]">
                         {formatPrice(unitPrice)}
                       </p>
 
                       {/* Options */}
                       {(item.options.size || item.options.milk) && (
-                        <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate mt-0.5">
+                        <p className="mt-0.5 truncate text-[11px] text-[#4e453d]">
                           {[item.options.size, item.options.milk].filter(Boolean).join(' • ')}
                         </p>
                       )}
 
                       {/* Quantity Controls */}
-                      <div className="flex items-center gap-2 mt-2">
-                        <div className="flex items-center border border-stone-200 dark:border-stone-700 rounded-lg bg-stone-50 dark:bg-stone-900">
+                      <div className="mt-2 flex items-center gap-2">
+                        <div className="flex items-center rounded-lg border border-[#d2c4ba] bg-[#f6f3ee]">
                           <button
                             onClick={() => updateQuantity(item.id, -1)}
-                            className="p-1 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition"
+                            className="p-1 text-[#4e453d] transition hover:text-[#33210d]"
                           >
-                            <Minus className="w-3.5 h-3.5" />
+                            <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="px-2 text-xs font-semibold text-stone-900 dark:text-stone-100">{item.quantity}</span>
+                          <span className="px-2 text-xs font-semibold text-[#33210d]">{item.quantity}</span>
                           <button
                             onClick={() => updateQuantity(item.id, 1)}
-                            className="p-1 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition"
+                            className="p-1 text-[#4e453d] transition hover:text-[#33210d]"
                           >
-                            <Plus className="w-3.5 h-3.5" />
+                            <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
 
                         <button
                           onClick={() => removeItem(item.id)}
-                          className="p-1 text-red-500/80 hover:text-red-600 transition ml-auto"
+                          className="ml-auto p-1 text-red-500/80 transition hover:text-red-600"
                           title="Remove"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
@@ -165,22 +165,22 @@ export function CartDrawer() {
 
           {/* Footer Summary & Checkout */}
           {items.length > 0 && (
-            <div className="p-5 border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 space-y-3">
+            <div className="space-y-3 border-t border-[#e8e4dd] bg-[#fcf9f4] p-5">
               {/* Tip Selection */}
               <div>
-                <div className="flex justify-between items-center text-xs mb-1.5">
-                  <span className="text-stone-600 dark:text-stone-400 font-medium">Add Barista Tip</span>
-                  <span className="text-amber-600 dark:text-amber-400 font-semibold">{formatPrice(tipAmount)}</span>
+                <div className="mb-1.5 flex items-center justify-between text-xs">
+                  <span className="font-medium text-[#4e453d]">Add Barista Tip</span>
+                  <span className="font-semibold text-[#4b3621]">{formatPrice(tipAmount)}</span>
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
                   {[200, 300, 500, 0].map((amount) => (
                     <button
                       key={amount}
                       onClick={() => setTipAmount(amount)}
-                      className={`py-1 rounded-lg text-xs font-medium border transition ${
+                      className={`rounded-lg border py-1 text-xs font-medium transition ${
                         tipAmount === amount
-                          ? 'bg-amber-500/20 text-amber-600 border-amber-500/50 font-bold'
-                          : 'border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-400 hover:border-amber-500/30'
+                          ? 'border-[#4b3621]/50 bg-[#efe0cd] font-bold text-[#4b3621]'
+                          : 'border-[#e8e4dd] text-[#4e453d] hover:border-[#4b3621]/30'
                       }`}
                     >
                       {amount === 0 ? 'No tip' : `₹${amount}`}
@@ -190,24 +190,24 @@ export function CartDrawer() {
               </div>
 
               {/* Price Breakdown */}
-              <div className="space-y-1.5 text-xs text-stone-600 dark:text-stone-400 pt-2 border-t border-stone-100 dark:border-stone-800">
+              <div className="space-y-1.5 border-t border-[#e8e4dd] pt-2 text-xs text-[#4e453d]">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-medium text-stone-900 dark:text-stone-200">{formatPrice(subtotal)}</span>
+                  <span className="font-medium text-[#33210d]">{formatPrice(subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Estimated Tax (8.25%)</span>
-                  <span className="font-medium text-stone-900 dark:text-stone-200">{formatPrice(tax)}</span>
+                  <span className="font-medium text-[#33210d]">{formatPrice(tax)}</span>
                 </div>
                 {orderType === 'delivery' && (
                   <div className="flex justify-between">
                     <span>Delivery Fee</span>
-                    <span className="font-medium text-stone-900 dark:text-stone-200">{formatPrice(deliveryFee)}</span>
+                    <span className="font-medium text-[#33210d]">{formatPrice(deliveryFee)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-base font-bold text-stone-900 dark:text-amber-100 pt-2 border-t border-stone-200 dark:border-stone-800">
+                <div className="flex justify-between border-t border-[#e8e4dd] pt-2 text-base font-bold text-[#33210d]">
                   <span>Total</span>
-                  <span className="text-amber-600 dark:text-amber-400">{formatPrice(total)}</span>
+                  <span className="text-[#4b3621]">{formatPrice(total)}</span>
                 </div>
               </div>
 
@@ -215,10 +215,10 @@ export function CartDrawer() {
               <Link
                 href="/checkout"
                 onClick={() => setIsCartOpen(false)}
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-amber-600/20 mt-2"
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4b3621] py-3.5 font-bold text-[#efe0cd] shadow-lg shadow-[rgba(75,54,33,0.25)] transition hover:bg-[#33210d]"
               >
                 <span>Proceed to Checkout</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           )}

@@ -19,10 +19,14 @@ import {
   Sparkles,
   ArrowRight,
   Shield,
+  Award,
+  Loader2,
+  Gift,
 } from 'lucide-react';
 import { useCart } from '@/components/providers/cart-provider';
 import { createOrder } from '@/lib/api';
 import { formatPrice } from '@/lib/utils';
+import { useSession } from 'next-auth/react';
 
 type PaymentMethod = 'razorpay' | 'upi' | 'card' | 'cod';
 
@@ -51,6 +55,21 @@ export default function CheckoutPage() {
   const [codConfirmed, setCodConfirmed] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
 
+  // Loyalty points redemption
+  const { data: session, status: authStatus } = useSession();
+  const [loyaltyBalance, setLoyaltyBalance] = useState<number | null>(null);
+  const [loyaltyPointsToRedeem, setLoyaltyPointsToRedeem] = useState('');
+  const [loyaltyDiscount, setLoyaltyDiscount] = useState(0);
+  const [loyaltyApplying, setLoyaltyApplying] = useState(false);
+  const [loyaltyMessage, setLoyaltyMessage] = useState<string | null>(null);
+
+  // Gift card redemption
+  const [giftCardCode, setGiftCardCode] = useState('');
+  const [appliedGiftCardCode, setAppliedGiftCardCode] = useState<string | null>(null);
+  const [giftCardDiscount, setGiftCardDiscount] = useState(0);
+  const [giftCardApplying, setGiftCardApplying] = useState(false);
+  const [giftCardMessage, setGiftCardMessage] = useState<string | null>(null);
+
   const [formData, setFormData] = useState({
     name: 'Eleanor Vance',
     email: 'eleanor@example.com',
@@ -65,10 +84,104 @@ export default function CheckoutPage() {
     loadRazorpayScript().then((success) => setScriptLoaded(success));
   }, []);
 
+  // Load the logged-in user's loyalty balance so they can redeem points.
+  useEffect(() => {
+    if (authStatus !== 'authenticated') return;
+    fetch('/api/loyalty')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && typeof d.balance === 'number') setLoyaltyBalance(d.balance);
+      })
+      .catch(() => {
+        /* non-fatal */
+      });
+  }, [authStatus]);
+
   const handleCopyUPI = () => {
     navigator.clipboard.writeText(UPI_MERCHANT_ID);
     setUpiCopied(true);
     setTimeout(() => setUpiCopied(false), 2000);
+  };
+
+  const loyaltyPointsInput = parseInt(loyaltyPointsToRedeem || '0', 10);
+  // Total payable after Aura Points and gift card discounts (never below zero).
+  const effectiveTotal = Math.max(0, total - loyaltyDiscount - giftCardDiscount);
+
+  const applyLoyaltyDiscount = async () => {
+    const pts = parseInt(loyaltyPointsToRedeem, 10);
+    if (!pts || pts <= 0 || !loyaltyBalance) return;
+    setLoyaltyApplying(true);
+    setLoyaltyMessage(null);
+    try {
+      const res = await fetch('/api/loyalty/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pointsToRedeem: Math.min(pts, loyaltyBalance) }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setLoyaltyMessage(data.error || 'Redemption failed');
+        return;
+      }
+      let discount = data.discountAmount || 0;
+      let usedPoints = Math.min(pts, loyaltyBalance);
+      if (discount > total) {
+        // Don't let the discount exceed the order total.
+        discount = total;
+        usedPoints = total * 100;
+      }
+      setLoyaltyDiscount(discount);
+      setLoyaltyPointsToRedeem(String(usedPoints));
+      setLoyaltyMessage(`Applied ${formatPrice(discount)} off with ${usedPoints} points.`);
+    } catch {
+      setLoyaltyMessage('Could not apply points. Please try again.');
+    } finally {
+      setLoyaltyApplying(false);
+    }
+  };
+
+  const clearLoyaltyDiscount = () => {
+    setLoyaltyDiscount(0);
+    setLoyaltyPointsToRedeem('');
+    setLoyaltyMessage(null);
+  };
+
+  const applyGiftCard = async () => {
+    const code = (giftCardCode || '').trim().toUpperCase();
+    if (!code) return;
+    setGiftCardApplying(true);
+    setGiftCardMessage(null);
+    try {
+      // Gift card applies after the Aura Points discount.
+      const orderTotalForCard = Math.max(0, total - loyaltyDiscount);
+      const res = await fetch('/api/gift-cards/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, orderTotal: orderTotalForCard }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setGiftCardMessage(data.error || 'Could not apply gift card.');
+        return;
+      }
+      const discount = Math.min(data.discountAmount || 0, orderTotalForCard);
+      setGiftCardDiscount(discount);
+      setAppliedGiftCardCode(data.code || code);
+      setGiftCardMessage(
+        `Applied ${formatPrice(discount)} with ${data.code}. Remaining balance: ${formatPrice(data.remainingBalance)}.`
+      );
+    } catch {
+      setGiftCardMessage('Could not apply gift card. Please try again.');
+    } finally {
+      setGiftCardApplying(false);
+    }
+  };
+
+  const clearGiftCard = () => {
+    setGiftCardDiscount(0);
+    setAppliedGiftCardCode(null);
+    setGiftCardCode('');
+    setGiftCardMessage(null);
   };
 
   const handleProcessPayment = async (e: React.FormEvent) => {
@@ -87,13 +200,17 @@ export default function CheckoutPage() {
           email: formData.email,
           phone: formData.phone,
           type: orderType,
-          totalAmount: total,
+          totalAmount: effectiveTotal,
           taxAmount: tax,
           tipAmount,
           address: orderType === 'delivery' ? formData.address : 'Counter Pickup',
           notes: formData.notes,
           paymentMethod: 'cash_on_delivery',
           paymentStatus: 'cash_on_delivery',
+          loyaltyPointsRedeemed: loyaltyPointsInput,
+          loyaltyDiscountAmount: loyaltyDiscount,
+          giftCardCode: appliedGiftCardCode,
+          giftCardDiscountAmount: giftCardDiscount,
           items,
         });
 
@@ -122,7 +239,7 @@ export default function CheckoutPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          total,
+          total: effectiveTotal,
           items,
           paymentMethod,
           customerInfo: {
@@ -153,13 +270,17 @@ export default function CheckoutPage() {
             email: formData.email,
             phone: formData.phone,
             type: orderType,
-            totalAmount: total,
+            totalAmount: effectiveTotal,
             taxAmount: tax,
             tipAmount,
             address: orderType === 'delivery' ? formData.address : 'Counter Pickup',
             notes: formData.notes,
             items,
             paymentMethod,
+            loyaltyPointsRedeemed: loyaltyPointsInput,
+            loyaltyDiscountAmount: loyaltyDiscount,
+            giftCardCode: appliedGiftCardCode,
+            giftCardDiscountAmount: giftCardDiscount,
           }),
         });
 
@@ -198,7 +319,7 @@ export default function CheckoutPage() {
           order_type: orderType,
         },
         theme: {
-          color: '#D97706',
+          color: '#4b3621',
         },
         handler: async function (response: {
           razorpay_payment_id: string;
@@ -218,13 +339,17 @@ export default function CheckoutPage() {
                 email: formData.email,
                 phone: formData.phone,
                 type: orderType,
-                totalAmount: total,
+                totalAmount: effectiveTotal,
                 taxAmount: tax,
                 tipAmount,
                 address: orderType === 'delivery' ? formData.address : 'Counter Pickup',
                 notes: formData.notes,
                 items,
                 paymentMethod,
+                loyaltyPointsRedeemed: loyaltyPointsInput,
+                loyaltyDiscountAmount: loyaltyDiscount,
+                giftCardCode: appliedGiftCardCode,
+                giftCardDiscountAmount: giftCardDiscount,
               }),
             });
 
@@ -274,12 +399,12 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 py-16 space-y-4">
-        <h2 className="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">Your cart is empty</h2>
-        <p className="text-sm text-stone-500">Add some delicious drinks or bakery items before checking out.</p>
+      <div className="flex min-h-[70vh] flex-col items-center justify-center space-y-4 px-4 py-16 text-center">
+        <h2 className="aura-display text-3xl font-bold text-[#33210d]">Your cart is empty</h2>
+        <p className="text-sm text-[#4e453d]">Add some delicious drinks or bakery items before checking out.</p>
         <button
           onClick={() => router.push('/menu')}
-          className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-6 py-3 rounded-xl transition shadow-lg shadow-amber-600/20"
+          className="rounded-xl bg-[#4b3621] px-6 py-3 text-xs font-bold text-[#efe0cd] shadow-lg shadow-[rgba(75,54,33,0.25)] transition hover:bg-[#33210d]"
         >
           Browse Menu
         </button>
@@ -288,23 +413,23 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="min-h-screen bg-[#fcf9f4] px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 dark:border-stone-800 pb-4">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#e8e4dd] pb-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-white shadow-md">
-              <ShieldCheck className="w-6 h-6" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4b3621] text-[#efe0cd] shadow-md">
+              <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">Express Checkout</h1>
-              <p className="text-xs text-stone-500 flex items-center gap-1.5 mt-0.5">
-                <Shield className="w-3.5 h-3.5 text-emerald-500 inline" /> Powered by Razorpay Payment Gateway &bull; 256-bit SSL Encrypted
+              <h1 className="aura-display text-3xl font-bold text-[#33210d]">Express Checkout</h1>
+              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#4e453d]">
+                <Shield className="inline h-3.5 w-3.5 text-emerald-500" /> Powered by Razorpay Payment Gateway &bull; 256-bit SSL Encrypted
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 px-3.5 py-1.5 rounded-full text-xs font-semibold text-amber-700 dark:text-amber-300 self-start sm:self-auto">
-            <Sparkles className="w-4 h-4 text-amber-500" />
+          <div className="inline-flex items-center gap-2 self-start rounded-full border border-[#4b3621]/30 bg-[#efe0cd] px-3.5 py-1.5 text-xs font-semibold text-[#4b3621] sm:self-auto">
+            <Sparkles className="h-4 w-4" />
             <span>Official Razorpay SDK Integration</span>
           </div>
         </div>
@@ -323,51 +448,51 @@ export default function CheckoutPage() {
           {/* Main Form Section */}
           <div className="lg:col-span-2 space-y-6">
             {/* Step 1: Contact Info */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-4">
-              <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-amber-500 text-stone-950 font-bold text-xs flex items-center justify-center">1</span>
+            <div className="space-y-4 rounded-3xl border border-[#e8e4dd] bg-[#fcf9f4] p-6 shadow-sm">
+              <h2 className="aura-display flex items-center gap-2 text-lg font-bold text-[#33210d]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4b3621] text-xs font-bold text-[#efe0cd]">1</span>
                 Customer Information
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold uppercase text-stone-600 dark:text-stone-400 mb-1.5">Full Name</label>
+                  <label className="mb-1.5 block text-xs font-bold uppercase text-[#4e453d]">Full Name</label>
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full rounded-xl border border-[#d2c4ba] bg-[#f6f3ee] px-4 py-2.5 text-sm text-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase text-stone-600 dark:text-stone-400 mb-1.5">Email Address</label>
+                  <label className="mb-1.5 block text-xs font-bold uppercase text-[#4e453d]">Email Address</label>
                   <input
                     type="email"
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full rounded-xl border border-[#d2c4ba] bg-[#f6f3ee] px-4 py-2.5 text-sm text-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase text-stone-600 dark:text-stone-400 mb-1.5">Phone Number</label>
+                  <label className="mb-1.5 block text-xs font-bold uppercase text-[#4e453d]">Phone Number</label>
                   <input
                     type="tel"
                     required
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full rounded-xl border border-[#d2c4ba] bg-[#f6f3ee] px-4 py-2.5 text-sm text-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]"
                   />
                 </div>
                 {orderType === 'delivery' && (
                   <div>
-                    <label className="block text-xs font-bold uppercase text-stone-600 dark:text-stone-400 mb-1.5">Delivery Address</label>
+                    <label className="mb-1.5 block text-xs font-bold uppercase text-[#4e453d]">Delivery Address</label>
                     <input
                       type="text"
                       required
                       value={formData.address}
                       onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="w-full rounded-xl border border-[#d2c4ba] bg-[#f6f3ee] px-4 py-2.5 text-sm text-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]"
                     />
                   </div>
                 )}
@@ -375,60 +500,60 @@ export default function CheckoutPage() {
             </div>
 
             {/* Step 2: Payment Method Selector */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-5">
-              <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-amber-500 text-stone-950 font-bold text-xs flex items-center justify-center">2</span>
+            <div className="space-y-5 rounded-3xl border border-[#e8e4dd] bg-[#fcf9f4] p-6 shadow-sm">
+              <h2 className="aura-display flex items-center gap-2 text-lg font-bold text-[#33210d]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4b3621] text-xs font-bold text-[#efe0cd]">2</span>
                 Payment Options (Razorpay Gateway)
               </h2>
 
               {/* Method Tabs */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-stone-100 dark:bg-stone-950 p-1.5 rounded-2xl">
+              <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#f0ede9] p-1.5 sm:grid-cols-4">
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('razorpay')}
-                  className={`flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-semibold transition-all ${
+                  className={`flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-xs font-semibold transition-all ${
                     paymentMethod === 'razorpay'
-                      ? 'bg-amber-500 text-stone-950 shadow-md scale-[1.02]'
-                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                      ? 'scale-[1.02] bg-[#4b3621] text-[#efe0cd] shadow-md'
+                      : 'text-[#4e453d] hover:text-[#33210d]'
                   }`}
                 >
-                  <CircleDollarSign className="w-5 h-5" />
+                  <CircleDollarSign className="h-5 w-5" />
                   Razorpay All-in-1
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('upi')}
-                  className={`flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-semibold transition-all ${
+                  className={`flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-xs font-semibold transition-all ${
                     paymentMethod === 'upi'
-                      ? 'bg-amber-500 text-stone-950 shadow-md scale-[1.02]'
-                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                      ? 'scale-[1.02] bg-[#4b3621] text-[#efe0cd] shadow-md'
+                      : 'text-[#4e453d] hover:text-[#33210d]'
                   }`}
                 >
-                  <Smartphone className="w-5 h-5" />
+                  <Smartphone className="h-5 w-5" />
                   UPI Payment
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('card')}
-                  className={`flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-semibold transition-all ${
+                  className={`flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-xs font-semibold transition-all ${
                     paymentMethod === 'card'
-                      ? 'bg-amber-500 text-stone-950 shadow-md scale-[1.02]'
-                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                      ? 'scale-[1.02] bg-[#4b3621] text-[#efe0cd] shadow-md'
+                      : 'text-[#4e453d] hover:text-[#33210d]'
                   }`}
                 >
-                  <CreditCard className="w-5 h-5" />
+                  <CreditCard className="h-5 w-5" />
                   Card / Netbanking
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('cod')}
-                  className={`flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-semibold transition-all ${
+                  className={`flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-xs font-semibold transition-all ${
                     paymentMethod === 'cod'
-                      ? 'bg-amber-500 text-stone-950 shadow-md scale-[1.02]'
-                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                      ? 'scale-[1.02] bg-[#4b3621] text-[#efe0cd] shadow-md'
+                      : 'text-[#4e453d] hover:text-[#33210d]'
                   }`}
                 >
-                  <Banknote className="w-5 h-5" />
+                  <Banknote className="h-5 w-5" />
                   Cash on Delivery
                 </button>
               </div>
@@ -436,35 +561,35 @@ export default function CheckoutPage() {
               {/* ── Razorpay Gateway General Panel ── */}
               {paymentMethod === 'razorpay' && (
                 <div className="space-y-4 animate-in fade-in duration-300">
-                  <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 space-y-4">
+                  <div className="space-y-4 rounded-2xl border border-[#4b3621]/30 bg-gradient-to-br from-[#efe0cd]/60 via-[#efe0cd]/30 to-transparent p-5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-amber-500 text-stone-950 flex items-center justify-center font-bold">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4b3621] font-bold text-[#efe0cd]">
                           RZP
                         </div>
                         <div>
-                          <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100">Razorpay Secure Standard Checkout</h3>
-                          <p className="text-xs text-stone-500">Select any method in the Razorpay popup: GPay, PhonePe, Paytm, Cards, NetBanking</p>
+                          <h3 className="text-sm font-bold text-[#33210d]">Razorpay Secure Standard Checkout</h3>
+                          <p className="text-xs text-[#4e453d]">Select any method in the Razorpay popup: GPay, PhonePe, Paytm, Cards, NetBanking</p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-[11px]">
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex items-center gap-2">
-                        <Smartphone className="w-4 h-4 text-violet-500" />
-                        <span className="font-medium text-stone-800 dark:text-stone-200">UPI Instant</span>
+                    <div className="grid grid-cols-2 gap-2 pt-2 text-[11px] sm:grid-cols-4">
+                      <div className="flex items-center gap-2 rounded-xl border border-[#e8e4dd] bg-[#fcf9f4] p-2.5">
+                        <Smartphone className="h-4 w-4 text-violet-500" />
+                        <span className="font-medium text-[#33210d]">UPI Instant</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex items-center gap-2">
-                        <CreditCard className="w-4 h-4 text-blue-500" />
-                        <span className="font-medium text-stone-800 dark:text-stone-200">Cards</span>
+                      <div className="flex items-center gap-2 rounded-xl border border-[#e8e4dd] bg-[#fcf9f4] p-2.5">
+                        <CreditCard className="h-4 w-4 text-blue-500" />
+                        <span className="font-medium text-[#33210d]">Cards</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex items-center gap-2">
-                        <Landmark className="w-4 h-4 text-emerald-500" />
-                        <span className="font-medium text-stone-800 dark:text-stone-200">NetBanking</span>
+                      <div className="flex items-center gap-2 rounded-xl border border-[#e8e4dd] bg-[#fcf9f4] p-2.5">
+                        <Landmark className="h-4 w-4 text-emerald-500" />
+                        <span className="font-medium text-[#33210d]">NetBanking</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex items-center gap-2">
-                        <Wallet className="w-4 h-4 text-amber-500" />
-                        <span className="font-medium text-stone-800 dark:text-stone-200">Wallets</span>
+                      <div className="flex items-center gap-2 rounded-xl border border-[#e8e4dd] bg-[#fcf9f4] p-2.5">
+                        <Wallet className="h-4 w-4 text-[#4b3621]" />
+                        <span className="font-medium text-[#33210d]">Wallets</span>
                       </div>
                     </div>
                   </div>
@@ -489,15 +614,15 @@ export default function CheckoutPage() {
                       </div>
 
                       <div className="space-y-2 text-center sm:text-left">
-                        <div className="inline-block px-2.5 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-[10px] font-bold uppercase">
+                        <div className="inline-block rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-violet-700 dark:text-violet-300">
                           Razorpay UPI Gateway
                         </div>
-                        <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100">Pay via Google Pay, PhonePe, Paytm, or BHIM</h3>
-                        <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+                        <h3 className="text-sm font-bold text-[#33210d]">Pay via Google Pay, PhonePe, Paytm, or BHIM</h3>
+                        <p className="text-xs leading-relaxed text-[#4e453d]">
                           Clicking &ldquo;Pay with Razorpay UPI&rdquo; below will trigger the secure Razorpay modal with seamless UPI QR & App redirect options.
                         </p>
-                        <div className="flex items-center gap-2 justify-center sm:justify-start pt-1">
-                          <span className="text-[10px] font-mono bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-2 py-1 rounded-md text-stone-700 dark:text-stone-300">
+                        <div className="flex items-center gap-2 justify-center pt-1 sm:justify-start">
+                          <span className="rounded-md border border-[#e8e4dd] bg-[#fcf9f4] px-2 py-1 font-mono text-[10px] text-[#4e453d]">
                             VPA: {UPI_MERCHANT_ID}
                           </span>
                           <button
@@ -571,18 +696,18 @@ export default function CheckoutPage() {
                   </div>
 
                   {/* COD Confirmation Checkbox */}
-                  <label className="flex items-start gap-3 p-4 rounded-2xl bg-white dark:bg-stone-800/50 border border-stone-200 dark:border-stone-700 cursor-pointer group">
+                  <label className="group flex cursor-pointer items-start gap-3 rounded-2xl border border-[#e8e4dd] bg-[#fcf9f4] p-4">
                     <input
                       type="checkbox"
                       checked={codConfirmed}
                       onChange={(e) => setCodConfirmed(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500"
+                      className="mt-0.5 h-4 w-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500"
                     />
                     <div>
-                      <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
-                        I confirm I will pay {formatPrice(total)} in cash on {orderType === 'delivery' ? 'delivery' : 'pickup'}
+                      <p className="text-sm font-semibold text-[#33210d]">
+                        I confirm I will pay {formatPrice(effectiveTotal)} in cash on {orderType === 'delivery' ? 'delivery' : 'pickup'}
                       </p>
-                      <p className="text-[11px] text-stone-400 mt-0.5">
+                      <p className="mt-0.5 text-[11px] text-[#7a7065]">
                         By checking this, you agree to pay the full order amount at the time of {orderType === 'delivery' ? 'delivery' : 'pickup'}.
                       </p>
                     </div>
@@ -592,9 +717,9 @@ export default function CheckoutPage() {
             </div>
 
             {/* Step 3: Special Instructions */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-4">
-              <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-amber-500 text-stone-950 font-bold text-xs flex items-center justify-center">3</span>
+            <div className="space-y-4 rounded-3xl border border-[#e8e4dd] bg-[#fcf9f4] p-6 shadow-sm">
+              <h2 className="aura-display flex items-center gap-2 text-lg font-bold text-[#33210d]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4b3621] text-xs font-bold text-[#efe0cd]">3</span>
                 Special Instructions
               </h2>
               <textarea
@@ -602,38 +727,38 @@ export default function CheckoutPage() {
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 rows={3}
                 placeholder="Any special requests, extra hot, less sugar, or dietary notes? Let us know..."
-                className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+                className="w-full resize-none rounded-xl border border-[#d2c4ba] bg-[#f6f3ee] px-4 py-2.5 text-sm text-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]"
               />
             </div>
           </div>
 
           {/* Order Summary Side */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-lg space-y-6 flex flex-col justify-between h-fit sticky top-6">
+          <div className="sticky top-6 flex h-fit flex-col justify-between space-y-6 rounded-3xl border border-[#e8e4dd] bg-[#fcf9f4] p-6 shadow-lg">
             <div className="space-y-4">
-              <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100 border-b border-stone-100 dark:border-stone-800 pb-3">
+              <h2 className="aura-display border-b border-[#e8e4dd] pb-3 text-xl font-bold text-[#33210d]">
                 Order Summary
               </h2>
 
-              <div className="space-y-3 max-h-60 overflow-y-auto pr-1 border-b border-stone-100 dark:border-stone-800 pb-4">
+              <div className="max-h-60 space-y-3 overflow-y-auto border-b border-[#e8e4dd] pr-1 pb-4">
                 {items.map((item) => (
                   <div key={item.id} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-5 h-5 rounded-full bg-amber-500/10 text-amber-600 font-bold flex items-center justify-center shrink-0 text-[11px]">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#efe0cd] text-[11px] font-bold text-[#4b3621]">
                         {item.quantity}
                       </span>
                       <div>
-                        <p className="font-semibold text-stone-900 dark:text-stone-100">{item.name}</p>
-                        {item.options?.size && <p className="text-[10px] text-stone-400">{item.options.size}</p>}
+                        <p className="font-semibold text-[#33210d]">{item.name}</p>
+                        {item.options?.size && <p className="text-[10px] text-[#7a7065]">{item.options.size}</p>}
                       </div>
                     </div>
-                    <span className="font-semibold text-stone-800 dark:text-stone-200">
+                    <span className="font-semibold text-[#33210d]">
                       {formatPrice(item.price * item.quantity)}
                     </span>
                   </div>
                 ))}
               </div>
 
-              <div className="space-y-2 text-xs text-stone-600 dark:text-stone-400">
+              <div className="space-y-2 text-xs text-[#4e453d]">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span>{formatPrice(subtotal)}</span>
@@ -652,20 +777,123 @@ export default function CheckoutPage() {
                   <span>Barista Tip</span>
                   <span>{formatPrice(tipAmount)}</span>
                 </div>
-                <div className="flex justify-between text-base font-bold text-stone-900 dark:text-amber-100 pt-2 border-t border-stone-200 dark:border-stone-800">
+                {loyaltyDiscount > 0 && (
+                  <div className="flex justify-between font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span>Aura Points Discount</span>
+                    <span>-{formatPrice(loyaltyDiscount)}</span>
+                  </div>
+                )}
+                {giftCardDiscount > 0 && (
+                  <div className="flex justify-between font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span>Gift Card Discount</span>
+                    <span>-{formatPrice(giftCardDiscount)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between border-t border-[#e8e4dd] pt-2 text-base font-bold text-[#33210d]">
                   <span>Total Due</span>
-                  <span className="text-amber-600 dark:text-amber-400">{formatPrice(total)}</span>
+                  <span className="text-[#4b3621]">{formatPrice(effectiveTotal)}</span>
                 </div>
               </div>
 
+              {/* Aura Points Redemption */}
+              {authStatus === 'authenticated' && (
+                <div className="space-y-3 rounded-2xl border border-[#4b3621]/25 bg-gradient-to-br from-[#efe0cd]/60 to-transparent p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Award className="h-4 w-4 text-[#4b3621]" />
+                      <span className="text-xs font-bold text-[#33210d]">Aura Points</span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#4b3621]">
+                      Balance: {loyaltyBalance ?? '—'} pts
+                    </span>
+                  </div>
+                  {loyaltyDiscount > 0 ? (
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                        {formatPrice(loyaltyDiscount)} off applied
+                      </span>
+                      <button
+                        type="button"
+                        onClick={clearLoyaltyDiscount}
+                        className="text-[11px] text-[#7a7065] underline hover:text-red-500"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min={0}
+                        max={loyaltyBalance ?? 0}
+                        value={loyaltyPointsToRedeem}
+                        onChange={(e) => setLoyaltyPointsToRedeem(e.target.value)}
+                        placeholder="100 pts = ₹1 off"
+                        className="w-full rounded-lg border border-[#d2c4ba] bg-[#fcf9f4] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#4b3621]"
+                      />
+                      <button
+                        type="button"
+                        onClick={applyLoyaltyDiscount}
+                        disabled={loyaltyApplying || !loyaltyBalance}
+                        className="shrink-0 rounded-lg bg-[#4b3621] px-3 py-2 text-xs font-bold text-[#efe0cd] transition hover:bg-[#33210d] disabled:opacity-50"
+                      >
+                        {loyaltyApplying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Apply'}
+                      </button>
+                    </div>
+                  )}
+                  {loyaltyMessage && <p className="text-[11px] text-[#4e453d]">{loyaltyMessage}</p>}
+                </div>
+              )}
+
+              {/* Gift Card Redemption */}
+              <div className="space-y-3 rounded-2xl bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/25 p-4">
+                <div className="flex items-center gap-2">
+                  <Gift className="w-4 h-4 text-emerald-500" />
+                  <span className="text-xs font-bold text-stone-900 dark:text-stone-100">Gift Card</span>
+                </div>
+                {giftCardDiscount > 0 ? (
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+                      {formatPrice(giftCardDiscount)} off applied
+                    </span>
+                    <button
+                      type="button"
+                      onClick={clearGiftCard}
+                      className="text-[11px] text-stone-400 hover:text-red-500 underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={giftCardCode}
+                      onChange={(e) => setGiftCardCode(e.target.value)}
+                      placeholder="Enter AURA-GIFT-XXXX-XXXX"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={applyGiftCard}
+                      disabled={giftCardApplying || !giftCardCode.trim()}
+                      className="shrink-0 px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-stone-950 text-xs font-bold"
+                    >
+                      {giftCardApplying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Apply'}
+                    </button>
+                  </div>
+                )}
+                {giftCardMessage && <p className="text-[11px] text-stone-500">{giftCardMessage}</p>}
+              </div>
+
               {/* Selected Payment Badge */}
-              <div className="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs">
-                <span className="text-stone-400 font-medium">Gateway:</span>
-                <span className="flex items-center gap-1.5 font-bold text-stone-900 dark:text-stone-100">
-                  {paymentMethod === 'razorpay' && <><CircleDollarSign className="w-3.5 h-3.5 text-amber-500" /> Razorpay Gateway</>}
-                  {paymentMethod === 'upi' && <><Smartphone className="w-3.5 h-3.5 text-violet-500" /> Razorpay UPI</>}
-                  {paymentMethod === 'card' && <><CreditCard className="w-3.5 h-3.5 text-amber-500" /> Razorpay Cards</>}
-                  {paymentMethod === 'cod' && <><Banknote className="w-3.5 h-3.5 text-emerald-500" /> Cash on {orderType === 'delivery' ? 'Delivery' : 'Pickup'}</>}
+              <div className="flex items-center justify-between rounded-xl border border-[#e8e4dd] bg-[#f6f3ee] p-3 text-xs">
+                <span className="font-medium text-[#7a7065]">Gateway:</span>
+                <span className="flex items-center gap-1.5 font-bold text-[#33210d]">
+                  {paymentMethod === 'razorpay' && <><CircleDollarSign className="h-3.5 w-3.5 text-[#4b3621]" /> Razorpay Gateway</>}
+                  {paymentMethod === 'upi' && <><Smartphone className="h-3.5 w-3.5 text-violet-500" /> Razorpay UPI</>}
+                  {paymentMethod === 'card' && <><CreditCard className="h-3.5 w-3.5 text-[#4b3621]" /> Razorpay Cards</>}
+                  {paymentMethod === 'cod' && <><Banknote className="h-3.5 w-3.5 text-emerald-500" /> Cash on {orderType === 'delivery' ? 'Delivery' : 'Pickup'}</>}
                 </span>
               </div>
             </div>
@@ -673,31 +901,31 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={loading || (paymentMethod === 'cod' && !codConfirmed)}
-              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-bold py-4 rounded-xl shadow-xl shadow-amber-600/20 transition disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#4b3621] py-4 text-sm font-bold text-[#efe0cd] shadow-xl shadow-[rgba(75,54,33,0.25)] transition hover:bg-[#33210d] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                   Initializing Razorpay...
                 </span>
               ) : paymentMethod === 'cod' ? (
                 <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Place Order — Pay {formatPrice(total)} Later</span>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Place Order — Pay {formatPrice(effectiveTotal)} Later</span>
                 </>
               ) : (
                 <>
-                  <Lock className="w-4 h-4" />
-                  <span>Pay {formatPrice(total)} with Razorpay</span>
-                  <ArrowRight className="w-4 h-4 ml-1" />
+                  <Lock className="h-4 w-4" />
+                  <span>Pay {formatPrice(effectiveTotal)} with Razorpay</span>
+                  <ArrowRight className="ml-1 h-4 w-4" />
                 </>
               )}
             </button>
 
             {/* Security Badges */}
-            <div className="flex items-center justify-center gap-4 pt-2 text-[10px] text-stone-400">
-              <span className="flex items-center gap-1"><Lock className="w-3 h-3" /> SSL Encrypted</span>
-              <span className="flex items-center gap-1"><ShieldCheck className="w-3 h-3" /> Razorpay Verified</span>
+            <div className="flex items-center justify-center gap-4 pt-2 text-[10px] text-[#7a7065]">
+              <span className="flex items-center gap-1"><Lock className="h-3 w-3" /> SSL Encrypted</span>
+              <span className="flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> Razorpay Verified</span>
             </div>
           </div>
         </form>

@@ -1,8 +1,17 @@
 import type { Metadata } from 'next';
 import React from 'react';
-import Image from 'next/image';
-import { Coffee, Award, ShieldCheck, Heart, Sparkles } from 'lucide-react';
-import { INITIAL_STAFF } from '@/lib/seed-data';
+import { AuraHeader } from '@/components/aura/aura-header';
+import { AuraFooter } from '@/components/aura/aura-footer';
+
+/** About page imagery from the "Aura Cafe — Brewing Moments" design kit. */
+const HERO_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuABwYrbPAflF0wInmZru1E9Ub55TsTwxaZW7LOby1QDiXuCylH_rPGdOpBL01oVdOqkjDovQlBcjgdcKQTXOc55mRBCf1um3vcQc1M-1pze6CfJfJxRnt15xW8RteDBEcw-oyHQNhA6S5P0UK1CwBJaA-tkeXzmDIHRpq0QQWvHqzxdXkSgxh9Ncj7coWXdjaVXQqL9eHQuM1AW6aq8RZN2B2wwSBgX9SKG0rhTFE2v6CfSpf1Rp67mUw';
+const CHERRIES_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuCehpsGSF3fHHaXEJ1g94OQdM8YDpowT9e-6lAj9H3e9jvKE0o3yDTotrBc9L4vJekyZeaUx5Esm7LxuTxNPEPCuCosdm48SseAy5PMJvcz2AXsKTy-JUdO68JoDvAljz3HZhgSPci-OobeUywp4NHMO33LXuH3irpEuO5mDXEpQjhRg-VcK6uzhXWBRiAxEWiTB-oTs51GtbNkv1JNNsEMQI3Ilbmg11bIaj9CbGQrGizj5IVPmRe9ew';
+const ROASTER_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuAtMS9VLwIL2_poV6xAtmf5FDBjX-_FBbk2iKymqKCLUZMTVpk_jbUIIVG9Fzb31sHk52kgsBq2KE236fbGCHivVig7aqQj1XPY8bgXKZBEAiDzq5Ah2e27R2CpMfvg4xc7TZF7mlFU0Rjvg2GnXxb2Sm4nw01ZuYJltEQ8VWhKEi5K1iJxoL3TVBKfpyhk7APlYT16UTEGDkMKu3dy_K4EzrrryuGfPrr6QqoOkUPvbmwWBuTmaxq4yA';
+const POUROVER_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuDBA5gx1A1LpXiq1B8s-EMctrWYfFTv_26s1N19quc-sKVY_ITUf2ZprKH-4Ul0HWfR-wwGExf4FRInssdzyb6KE9S-hBk7uZtxDK-zDG5K-Q4iWbBcUEsYuccpeHsJVCrcecUz__MYvWWOxKifL-Wu14GZ1Uj4jpC9FmZkg1VQ9aBKR2AJQgeyHlPrzwBJiAs0PNo5607vclIr156LTrWS91qLKsoqKl05gHnKFc6cneeBQ09T5Fp5AQ';
 
 export const metadata: Metadata = {
   title: 'Our Story | Aura Artisan Cafe & Specialty Roastery',
@@ -16,85 +25,135 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 py-16 px-4 sm:px-6 lg:px-8 space-y-20">
-      {/* Header */}
-      <div className="max-w-4xl mx-auto text-center space-y-4">
-        <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-4 py-1.5 rounded-full text-xs font-semibold text-amber-600 dark:text-amber-400">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>ESTABLISHED 2018 — SPECIALTY ROASTERY</span>
-        </div>
-        <h1 className="font-serif text-4xl sm:text-6xl font-bold text-stone-900 dark:text-stone-100">
-          Crafting Coffee into an Art Form
-        </h1>
-        <p className="text-stone-600 dark:text-stone-300 text-base sm:text-lg leading-relaxed">
-          At Aura Artisan Roastery, we believe coffee is not merely a morning ritual, but a sensory journey through altitude, soil, and human craft.
-        </p>
-      </div>
+    <div className="aura-home min-h-screen bg-[#fcf9f4] text-[#1c1c19]">
+      <AuraHeader />
 
-      {/* Main Story Hero */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        <div className="relative h-96 sm:h-[480px] rounded-3xl overflow-hidden shadow-2xl border border-stone-200 dark:border-stone-800">
-          <Image
-            src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1200&q=80"
-            alt="Coffee Bean Roasting Machine"
-            fill
-            className="object-cover"
+      {/* Hero — From Seed to Cup */}
+      <section className="relative min-h-[80vh] w-full overflow-hidden bg-[#f6f3ee]">
+        <div className="absolute inset-0">
+          <img
+            src={HERO_IMG}
+            alt=""
+            className="h-full w-full object-cover opacity-60 mix-blend-multiply"
           />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#fcf9f4]/30 via-transparent to-[#f6f3ee]" />
         </div>
-
-        <div className="space-y-6">
-          <h2 className="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">
-            From Micro-Lot Harvest to Your Cup
-          </h2>
-          <p className="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
-            Our founder journey began in the high-altitude volcanic terraces of Yirgacheffe, Ethiopia, where we partnered directly with smallholder farming cooperatives. By cutting out intermediaries, we pay coffee growers 40% above fair-trade minimums while securing the top 1% harvest yield.
+        <div className="relative z-10 mx-auto flex min-h-[80vh] w-full max-w-[1280px] flex-col items-start justify-center px-5 py-24 md:px-16">
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#675d4e]">
+            Our Journey
+          </span>
+          <h1 className="aura-display mt-4 max-w-2xl text-4xl font-bold tracking-tight text-[#33210d] md:text-6xl">
+            From Seed to Cup
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-[#4e453d]">
+            A meticulous journey of craftsmanship — sourcing directly from
+            high-altitude farms, roasting in small batches, and brewing with
+            intention. This is the slow-living story behind every Aura cup.
           </p>
-          <p className="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
-            Back in our flagship laboratory, every batch is slow-roasted in our restored 1968 San Franciscan drum roaster. We measure total dissolved solids, extraction yields, and caramelization phases with scientific precision to unlock peak floral and fruity aromas.
-          </p>
+          <div className="mt-8 flex flex-wrap gap-2.5">
+            <span className="rounded-full bg-[#d5e9bf] px-4 py-1.5 text-xs font-semibold text-[#1a290d]">Slow Living</span>
+            <span className="rounded-full bg-[#efe0cd] px-4 py-1.5 text-xs font-semibold text-[#6d6354]">Craftsmanship</span>
+            <span className="rounded-full bg-[#f0ede9] px-4 py-1.5 text-xs font-semibold text-[#4e453d]">Direct Trade</span>
+          </div>
+        </div>
+      </section>
 
-          <div className="grid grid-cols-2 gap-4 pt-4">
-            <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-              <ShieldCheck className="w-6 h-6 text-amber-500 mb-2" />
-              <h3 className="font-serif font-bold text-stone-900 dark:text-stone-100 text-sm">Direct Trade Only</h3>
-              <p className="text-xs text-stone-500 mt-1">Single-origin beans with 100% farm traceability.</p>
+      {/* 01 Sourcing */}
+      <section className="bg-[#fcf9f4] py-24">
+        <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-5 md:px-16 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <span className="inline-block rounded-full bg-[#d5e9bf] px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-[#1a290d]">01. Sourcing</span>
+            <h2 className="aura-display mt-4 text-3xl font-bold tracking-tight text-[#33210d] md:text-4xl">
+              Roots in the High Altitude
+            </h2>
+            <p className="mt-5 text-sm leading-relaxed text-[#4e453d]">
+              We partner directly with smallholder cooperatives in Ethiopia and
+              Colombia, paying 40% above fair-trade minimums for the top 1% of
+              harvest. Every lot is traceable from farm to cup.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <span className="rounded-full bg-[#f0ede9] px-4 py-1.5 text-xs font-semibold text-[#4e453d]">Ethical Trade</span>
+              <span className="rounded-full bg-[#f0ede9] px-4 py-1.5 text-xs font-semibold text-[#4e453d]">Single Origin</span>
             </div>
-            <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-              <Award className="w-6 h-6 text-amber-500 mb-2" />
-              <h3 className="font-serif font-bold text-stone-900 dark:text-stone-100 text-sm">World Class Masters</h3>
-              <p className="text-xs text-stone-500 mt-1">Certified Q-Graders & Championship Pastry Chefs.</p>
+          </div>
+          <div className="relative lg:col-span-7">
+            <div className="absolute -left-10 -top-10 -z-10 h-40 w-40 rounded-full bg-[#efe0cd] blur-xl" />
+            <img
+              src={CHERRIES_IMG}
+              alt="Ripe coffee cherries"
+              className="aspect-[4/5] w-full rounded-t-[4rem] rounded-b-lg object-cover shadow-[0_20px_60px_rgba(75,54,33,0.2)]"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 02 Roasting */}
+      <section className="bg-[#ebe8e3] py-32">
+        <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-5 md:px-16 lg:grid-cols-12">
+          <div className="order-2 lg:order-1 lg:col-span-6">
+            <img
+              src={ROASTER_IMG}
+              alt="Roasting drum with beans"
+              className="aspect-square w-full max-w-md rounded-full object-cover shadow-[0_20px_60px_rgba(75,54,33,0.2)]"
+              loading="lazy"
+            />
+          </div>
+          <div className="order-1 lg:order-2 lg:col-span-6">
+            <span className="inline-block rounded-full bg-[#d5e9bf] px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-[#1a290d]">02. Roasting</span>
+            <h2 className="aura-display mt-4 text-3xl font-bold tracking-tight text-[#33210d] md:text-4xl">
+              The Alchemy of Heat
+            </h2>
+            <p className="mt-5 text-sm leading-relaxed text-[#4e453d]">
+              In our restored drum roaster, each batch is profiled with precision —
+              measuring total dissolved solids, extraction yield, and caramelization
+              to unlock peak floral and fruity aromas.
+            </p>
+            <blockquote className="mt-8 border-l-2 border-[#d2c4ba] pl-4 text-base italic leading-relaxed text-[#675d4e]">
+              &ldquo;Roasting is the alchemy where green becomes gold — the exact
+              moment a bean decides its character.&rdquo;
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      {/* 03 Extraction */}
+      <section className="bg-[#fcf9f4] py-24">
+        <div className="mx-auto w-full max-w-[1280px] px-5 md:px-16">
+          <span className="inline-block rounded-full bg-[#d5e9bf] px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-[#1a290d]">03. Extraction</span>
+          <h2 className="aura-display mt-4 max-w-xl text-3xl font-bold tracking-tight text-[#33210d] md:text-4xl">
+            The Pour-Over Ritual
+          </h2>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#4e453d]">
+            Our baristas approach every pour-over as a measured ritual — from the
+            bloom to the final draw-down.
+          </p>
+
+          <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3 md:auto-rows-[250px]">
+            <div className="relative overflow-hidden rounded-xl md:col-span-2 md:row-span-2">
+              <img
+                src={POUROVER_IMG}
+                alt="Pour-over bloom"
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
+              <div className="absolute bottom-4 left-5 rounded-lg bg-[rgba(252,249,244,0.85)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#33210d] backdrop-blur">
+                The Bloom
+              </div>
+            </div>
+            <div className="flex flex-col justify-center rounded-xl bg-[#f0ede9] p-8">
+              <span className="text-2xl font-bold text-[#33210d]">Precision Grind</span>
+              <p className="mt-2 text-sm text-[#4e453d]">Burr-ground to order for an even, consistent extraction.</p>
+            </div>
+            <div className="flex flex-col justify-center rounded-xl bg-[#efe0cd] p-8">
+              <span className="text-2xl font-bold text-[#33210d]">205°F / 96°C</span>
+              <p className="mt-2 text-sm text-[#6d6354]">Water temperature dialed in for each origin profile.</p>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Meet the Team */}
-      <div className="max-w-7xl mx-auto space-y-10">
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">Meet Our Master Artisans</h2>
-          <p className="text-stone-600 dark:text-stone-400 text-sm mt-2">
-            The passionate minds behind your daily brew and pastries.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {INITIAL_STAFF.map((staff) => (
-            <div
-              key={staff.id}
-              className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center space-y-4 shadow-sm hover:shadow-lg transition"
-            >
-              <div className="relative w-24 h-24 rounded-full overflow-hidden mx-auto border-2 border-amber-500/50">
-                <Image src={staff.avatar} alt={staff.name} fill className="object-cover" />
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">{staff.name}</h3>
-                <p className="text-xs text-amber-600 dark:text-amber-400 font-semibold">{staff.role}</p>
-                <p className="text-[11px] text-stone-500 mt-1">{staff.shift}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <AuraFooter />
     </div>
   );
 }

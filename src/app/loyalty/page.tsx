@@ -63,27 +63,27 @@ export default function LoyaltyPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 py-16 px-4 sm:px-6 lg:px-8 space-y-12">
+    <div className="min-h-screen space-y-12 bg-[#fcf9f4] px-4 py-16 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="max-w-4xl mx-auto text-center space-y-3">
-        <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-4 py-1.5 rounded-full text-xs font-semibold text-amber-600 dark:text-amber-400">
-          <Award className="w-4 h-4" />
+      <div className="mx-auto max-w-4xl space-y-3 text-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#4b3621]/30 bg-[#efe0cd] px-4 py-1.5 text-xs font-semibold text-[#4b3621]">
+          <Award className="h-4 w-4" />
           <span>AURA ARTISAN CLUB</span>
         </div>
-        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-stone-900 dark:text-stone-100">
+        <h1 className="aura-display text-4xl font-bold text-[#33210d] sm:text-5xl">
           Loyalty Rewards & Member Perks
         </h1>
-        <p className="text-stone-600 dark:text-stone-400 text-sm max-w-xl mx-auto">
+        <p className="mx-auto max-w-xl text-sm text-[#4e453d]">
           Earn 1 point for every ₹1 spent. Redeem 100 points for ₹1 off your next order.
         </p>
       </div>
 
       {status === 'unauthenticated' && (
-        <div className="max-w-xl mx-auto text-center p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow space-y-4">
-          <Lock className="w-10 h-10 text-amber-500 mx-auto" />
-          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">Sign in to view your rewards</h2>
-          <p className="text-sm text-stone-500">Create a free account or sign in to start earning loyalty points.</p>
-          <Link href="/login" className="inline-block bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm px-6 py-3 rounded-xl transition">
+        <div className="mx-auto max-w-xl space-y-4 rounded-3xl border border-[#e8e4dd] bg-[#fcf9f4] p-8 text-center shadow">
+          <Lock className="mx-auto h-10 w-10 text-[#4b3621]" />
+          <h2 className="aura-display text-xl font-bold text-[#33210d]">Sign in to view your rewards</h2>
+          <p className="text-sm text-[#4e453d]">Create a free account or sign in to start earning loyalty points.</p>
+          <Link href="/login" className="inline-block rounded-xl bg-[#4b3621] px-6 py-3 text-sm font-bold text-[#efe0cd] transition hover:bg-[#33210d]">
             Sign In / Register
           </Link>
         </div>
@@ -155,9 +155,9 @@ export default function LoyaltyPage() {
           </div>
 
           {/* Redemption Value Calculator */}
-          <div className="max-w-xl mx-auto p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow space-y-4">
-            <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-              <Zap className="w-5 h-5 text-amber-500" />
+          <div className="mx-auto max-w-xl space-y-4 rounded-3xl border border-[#e8e4dd] bg-[#fcf9f4] p-6 shadow">
+            <h2 className="aura-display flex items-center gap-2 text-lg font-bold text-[#33210d]">
+              <Zap className="h-5 w-5 text-[#4b3621]" />
               Points Value Calculator
             </h2>
             <div className="flex gap-3">
@@ -178,33 +178,33 @@ export default function LoyaltyPage() {
                   }
                 }}
                 placeholder="Enter points to redeem..."
-                className="flex-1 px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="flex-1 rounded-xl border border-[#d2c4ba] bg-[#f6f3ee] px-4 py-2.5 text-sm text-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]"
               />
-              <span className="flex items-center font-bold text-amber-600 dark:text-amber-400 text-sm whitespace-nowrap">
+              <span className="flex items-center whitespace-nowrap text-sm font-bold text-[#4b3621]">
                 = ₹{Math.floor((parseInt(redeemInput) || 0) / 100)}
               </span>
             </div>
             {redeemMsg && (
-              <p className="text-xs text-stone-600 dark:text-stone-400">{redeemMsg}</p>
+              <p className="text-xs text-[#4e453d]">{redeemMsg}</p>
             )}
-            <p className="text-xs text-stone-400">100 points = ₹1 discount. Redeem your points at checkout!</p>
+            <p className="text-xs text-[#7a7065]">100 points = ₹1 discount. Redeem your points at checkout!</p>
           </div>
 
           {/* Points History */}
           {data?.history && data.history.length > 0 && (
-            <div className="max-w-xl mx-auto p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow space-y-4">
-              <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-amber-500" />
+            <div className="mx-auto max-w-xl space-y-4 rounded-3xl border border-[#e8e4dd] bg-[#fcf9f4] p-6 shadow">
+              <h2 className="aura-display flex items-center gap-2 text-lg font-bold text-[#33210d]">
+                <TrendingUp className="h-5 w-5 text-[#4b3621]" />
                 Points History
               </h2>
               <div className="space-y-2">
                 {data.history.slice(0, 8).map((entry) => (
-                  <div key={entry.id} className="flex items-center justify-between py-2 border-b border-stone-100 dark:border-stone-800">
+                  <div key={entry.id} className="flex items-center justify-between border-b border-[#e8e4dd] py-2">
                     <div>
-                      <p className="text-xs font-semibold text-stone-800 dark:text-stone-200">{entry.description}</p>
-                      <p className="text-[11px] text-stone-400">{new Date(entry.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                      <p className="text-xs font-semibold text-[#33210d]">{entry.description}</p>
+                      <p className="text-[11px] text-[#7a7065]">{new Date(entry.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                     </div>
-                    <span className={`text-sm font-extrabold font-mono ${entry.type === 'earned' ? 'text-emerald-500' : 'text-red-400'}`}>
+                    <span className={`font-mono text-sm font-extrabold ${entry.type === 'earned' ? 'text-emerald-500' : 'text-red-400'}`}>
                       {entry.type === 'earned' ? '+' : '-'}{entry.points} pts
                     </span>
                   </div>
@@ -216,30 +216,30 @@ export default function LoyaltyPage() {
       )}
 
       {/* Redeemable Rewards Grid — shown to all */}
-      <div className="max-w-5xl mx-auto space-y-6">
-        <h2 className="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100 text-center">
+      <div className="mx-auto max-w-5xl space-y-6">
+        <h2 className="aura-display text-center text-2xl font-bold text-[#33210d]">
           Redeemable Member Rewards
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {TIER_REWARD_THRESHOLDS.map((reward, i) => {
             const canRedeem = (data?.balance || 0) >= reward.pts;
             return (
               <div
                 key={i}
-                className={`p-6 rounded-3xl bg-white dark:bg-stone-900 border shadow-sm space-y-4 transition ${canRedeem ? 'border-amber-500/40 shadow-amber-500/10' : 'border-stone-200 dark:border-stone-800'}`}
+                className={`space-y-4 rounded-3xl border bg-[#fcf9f4] p-6 shadow-sm transition ${canRedeem ? 'border-[#4b3621]/40 shadow-[rgba(75,54,33,0.08)]' : 'border-[#e8e4dd]'}`}
               >
-                <div className="flex justify-between items-center">
-                  <span className={`text-xs font-extrabold px-3 py-1 rounded-full ${canRedeem ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'}`}>
+                <div className="flex items-center justify-between">
+                  <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${canRedeem ? 'bg-emerald-500/10 text-emerald-600' : 'bg-[#efe0cd] text-[#4b3621]'}`}>
                     {reward.pts} PTS
                   </span>
-                  {canRedeem ? <CheckCircle2 className="w-5 h-5 text-emerald-500" /> : <Gift className="w-5 h-5 text-amber-500" />}
+                  {canRedeem ? <CheckCircle2 className="h-5 w-5 text-emerald-500" /> : <Gift className="h-5 w-5 text-[#4b3621]" />}
                 </div>
-                <h3 className="font-serif text-base font-bold text-stone-900 dark:text-stone-100">{reward.title}</h3>
-                <p className="text-xs text-stone-600 dark:text-stone-400">{reward.desc}</p>
+                <h3 className="aura-display text-base font-bold text-[#33210d]">{reward.title}</h3>
+                <p className="text-xs text-[#4e453d]">{reward.desc}</p>
                 {status === 'authenticated' && (
                   <button
                     disabled={!canRedeem}
-                    className={`w-full font-bold text-xs py-2.5 rounded-xl transition ${canRedeem ? 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white shadow-lg shadow-amber-600/20' : 'bg-stone-100 dark:bg-stone-800 text-stone-400 cursor-not-allowed'}`}
+                    className={`w-full rounded-xl py-2.5 text-xs font-bold transition ${canRedeem ? 'bg-[#4b3621] text-[#efe0cd] shadow-lg shadow-[rgba(75,54,33,0.25)] hover:bg-[#33210d]' : 'cursor-not-allowed bg-[#f0ede9] text-[#7a7065]'}`}
                   >
                     {canRedeem ? 'Redeem at Checkout' : `Need ${reward.pts - (data?.balance || 0)} more pts`}
                   </button>

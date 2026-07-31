@@ -17,9 +17,9 @@ export function LightingFixtures() {
       {/* Counter backlit shelf */}
       <mesh position={[-3.5, 2.5, -4.6]}>
         <boxGeometry args={[2.2, 0.04, 0.3]} />
-        <meshStandardMaterial color="#2A1508" emissive="#F5C842" emissiveIntensity={0.15} />
+        <meshStandardMaterial color="#C9A24B" emissive="#FFE9B0" emissiveIntensity={0.35} />
       </mesh>
-      <rectAreaLight position={[-3.5, 2.48, -4.5]} rotation={[-Math.PI / 2, 0, 0]} width={2.2} height={0.3} intensity={8} color="#F5C842" />
+      <rectAreaLight position={[-3.5, 2.48, -4.5]} rotation={[-Math.PI / 2, 0, 0]} width={2.2} height={0.3} intensity={10} color="#FFE9B0" />
 
       {/* Wall sconces */}
       <WallSconce position={[-5.3, 2.5, -2]} />
@@ -45,18 +45,18 @@ function PendantLamp({ position }: { position: [number, number, number] }) {
       {/* Cord */}
       <mesh position={[0, 0.25, 0]}>
         <cylinderGeometry args={[0.008, 0.008, 0.6, 6]} />
-        <meshStandardMaterial color="#1A0D08" roughness={0.8} />
+        <meshStandardMaterial color="#B08D5A" roughness={0.7} />
       </mesh>
 
-      {/* Shade — inverted cone */}
+      {/* Shade — inverted cone (brushed brass) */}
       <mesh position={[0, -0.05, 0]}>
         <coneGeometry args={[0.22, 0.28, 20, 1, true]} />
         <meshStandardMaterial
-          color="#C8902A"
-          roughness={0.4}
-          metalness={0.6}
+          color="#D4B36A"
+          roughness={0.3}
+          metalness={0.75}
           side={THREE.DoubleSide}
-          envMapIntensity={0.8}
+          envMapIntensity={1.0}
         />
       </mesh>
 
@@ -65,9 +65,9 @@ function PendantLamp({ position }: { position: [number, number, number] }) {
         <sphereGeometry args={[0.038, 12, 12]} />
         <meshStandardMaterial
           ref={emissiveRef}
-          color="#FFF5D0"
-          emissive="#FFCC60"
-          emissiveIntensity={0.9}
+          color="#FFF9E6"
+          emissive="#FFE9B0"
+          emissiveIntensity={1.6}
         />
       </mesh>
     </group>
@@ -83,22 +83,22 @@ function WallSconce({ position, rotation = [0, 0, 0] }: {
       {/* Bracket */}
       <mesh position={[0.12, 0, 0]}>
         <boxGeometry args={[0.24, 0.04, 0.06]} />
-        <meshStandardMaterial color="#8B6020" roughness={0.3} metalness={0.5} />
+        <meshStandardMaterial color="#B08D3E" roughness={0.28} metalness={0.7} />
       </mesh>
 
-      {/* Half-shade */}
+      {/* Half-shade (brushed gold) */}
       <mesh position={[0.24, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
         <coneGeometry args={[0.14, 0.18, 16, 1, true]} />
-        <meshStandardMaterial color="#D4A83C" roughness={0.35} metalness={0.5} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#D4B36A" roughness={0.3} metalness={0.7} side={THREE.DoubleSide} />
       </mesh>
 
       {/* Glow */}
       <mesh position={[0.24, 0.04, 0]}>
         <sphereGeometry args={[0.025, 8, 8]} />
-        <meshStandardMaterial color="#FFFACC" emissive="#FFD060" emissiveIntensity={1.5} />
+        <meshStandardMaterial color="#FFF9E6" emissive="#FFE9B0" emissiveIntensity={2.0} />
       </mesh>
 
-      <pointLight position={[0.24, 0, 0]} intensity={4} color="#FFD060" distance={3} decay={2} />
+      <pointLight position={[0.24, 0, 0]} intensity={5} color="#FFE9B0" distance={3} decay={2} />
     </group>
   );
 }

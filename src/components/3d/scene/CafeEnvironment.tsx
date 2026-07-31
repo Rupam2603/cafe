@@ -11,29 +11,29 @@ export function CafeEnvironment() {
   const { timeOfDay, performanceTier } = useSceneStore();
 
   useEffect(() => {
-    // Warm coffee-house ambient color
-    scene.fog = new THREE.FogExp2(0x1a0d08, 0.035);
-    scene.background = new THREE.Color(0x0a0603);
+    // Bright airy café — warm ivory fog & background
+    scene.fog = new THREE.FogExp2(0xece2ce, 0.02);
+    scene.background = new THREE.Color(0xf6f0e2);
     return () => { scene.fog = null; };
   }, [scene]);
 
-  // Morning: warm golden, Evening: amber/rose
+  // Morning: warm golden, Evening: amber/rose (kept but brighter overall)
   const sunPosition: [number, number, number] = timeOfDay === 'morning'
     ? [30, 18, 10]
     : timeOfDay === 'afternoon' ? [0, 40, -10] : [-20, 8, 15];
 
   const sunColor = timeOfDay === 'morning'
-    ? '#FFD59E' : timeOfDay === 'afternoon' ? '#FFFFFF' : '#FF9050';
+    ? '#FFE9C4' : timeOfDay === 'afternoon' ? '#FFF6E8' : '#FFC89A';
 
   return (
     <>
-      {/* Ambient light — warm cafe glow */}
-      <ambientLight intensity={0.18} color="#3D2010" />
+      {/* Ambient light — soft warm daylight */}
+      <ambientLight intensity={0.75} color="#FFF3E0" />
 
       {/* Key directional light (simulates window sun) */}
       <directionalLight
         position={sunPosition}
-        intensity={timeOfDay === 'evening' ? 0.6 : 1.0}
+        intensity={timeOfDay === 'evening' ? 1.1 : 1.6}
         color={sunColor}
         castShadow
         shadow-mapSize={[2048, 2048]}
@@ -46,57 +46,57 @@ export function CafeEnvironment() {
         shadow-bias={-0.001}
       />
 
-      {/* Fill light from opposite side */}
+      {/* Fill light from opposite side — warm champagne */}
       <directionalLight
         position={[-sunPosition[0] * 0.5, sunPosition[1] * 0.3, -sunPosition[2]]}
-        intensity={0.25}
-        color="#C8A87C"
+        intensity={0.55}
+        color="#F3E3C0"
       />
 
-      {/* Warm point lights — simulate pendant lamps */}
-      <pointLight position={[0, 2.8, -2]}    intensity={12} color="#F5C842" distance={6} decay={2} castShadow />
-      <pointLight position={[-2.2, 2.8, -1]} intensity={10} color="#F0B830" distance={5} decay={2} />
-      <pointLight position={[2.2, 2.8, -1]}  intensity={10} color="#F0B830" distance={5} decay={2} />
-      <pointLight position={[0, 2.8, -4]}    intensity={9}  color="#E8A820" distance={5} decay={2} />
+      {/* Warm point lights — simulate pendant lamps (brighter for light theme) */}
+      <pointLight position={[0, 2.8, -2]}    intensity={22} color="#FFE9B0" distance={7} decay={2} castShadow />
+      <pointLight position={[-2.2, 2.8, -1]} intensity={18} color="#FFE2A0" distance={6} decay={2} />
+      <pointLight position={[2.2, 2.8, -1]}  intensity={18} color="#FFE2A0" distance={6} decay={2} />
+      <pointLight position={[0, 2.8, -4]}    intensity={16} color="#FFDE94" distance={6} decay={2} />
 
       {/* Espresso machine area — warm spot */}
       <spotLight
         position={[-1.2, 3.0, -3.2]}
         target-position={[-1.2, 0.9, -4.2]}
-        intensity={25}
+        intensity={40}
         angle={0.4}
         penumbra={0.6}
-        color="#FFE8C0"
+        color="#FFF3DC"
         castShadow
         distance={6}
         decay={2}
       />
 
-      {/* Counter display cool accent */}
+      {/* Counter display warm accent (soft gold instead of cool blue) */}
       <spotLight
         position={[1.4, 2.6, -3.2]}
         target-position={[1.4, 0.8, -4.2]}
-        intensity={18}
+        intensity={28}
         angle={0.45}
         penumbra={0.7}
-        color="#C8E8FF"
+        color="#FFE7B8"
         distance={5}
         decay={2}
       />
 
-      {/* Neon sign glow (from front window) */}
+      {/* Front window glow — soft champagne */}
       <rectAreaLight
         position={[0, 2.5, 4.5]}
         rotation={[0, Math.PI, 0]}
         width={3}
         height={1.2}
-        intensity={performanceTier === 'low' ? 0 : 4}
-        color="#FF8C42"
+        intensity={performanceTier === 'low' ? 0 : 6}
+        color="#FFE4B0"
       />
 
-      {/* Ground hemisphere */}
+      {/* Ground hemisphere — warm daylight */}
       <hemisphereLight
-        args={['#8B5E3C', '#1A0A04', 0.3]}
+        args={['#FFF6E6', '#E6D8BC', 0.75]}
       />
     </>
   );

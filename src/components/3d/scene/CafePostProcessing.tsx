@@ -1,6 +1,6 @@
 'use client';
 
-import { EffectComposer, Bloom, DepthOfField, Vignette, ChromaticAberration, Noise, SMAA } from '@react-three/postprocessing';
+import { EffectComposer, Bloom, Vignette, ChromaticAberration, Noise } from '@react-three/postprocessing';
 import { BlendFunction } from 'postprocessing';
 import { Vector2 } from 'three';
 import { useSceneStore } from '@/lib/sceneStore';
@@ -9,54 +9,53 @@ interface PostProcessingProps {
   tier: 'high' | 'medium' | 'low';
 }
 
+/**
+ * Post-processing pipeline.
+ *
+ * NOTE: multisampling is intentionally 0 and DepthOfField/SMAA are omitted.
+ * In @react-three/postprocessing v3 + postprocessing v6, MSAA + depth-reading
+ * effects (DoF/SMAA) trigger `glBlitFramebuffer` depth-stencil conflicts on
+ * some GPUs, which spams the console and can drop the final blit. Bloom + CA +
+ * noise + vignette give the warm café glow without the depth headaches.
+ */
 export function CafePostProcessing({ tier }: PostProcessingProps) {
   const { activeSection } = useSceneStore();
-
-  // Focus distance changes per section
-  const focusDistance = activeSection === 'craft' ? 0.018 : 0.025;
-  const focalLength   = activeSection === 'craft' ? 0.04  : 0.06;
 
   if (tier === 'low') {
     return (
       <EffectComposer multisampling={0}>
-        <Bloom luminanceThreshold={0.9} luminanceSmoothing={0.3} intensity={0.4} />
-        <Vignette eskil={false} offset={0.3} darkness={0.7} />
+        <Bloom luminanceThreshold={0.9} luminanceSmoothing={0.3} intensity={0.35} />
+        <Vignette eskil={false} offset={0.3} darkness={0.25} />
       </EffectComposer>
     );
   }
 
   if (tier === 'medium') {
     return (
-      <EffectComposer multisampling={4}>
-        <Bloom luminanceThreshold={0.75} luminanceSmoothing={0.025} intensity={0.8} />
-        <Vignette eskil={false} offset={0.25} darkness={0.75} />
-        <Noise opacity={0.025} premultiply blendFunction={BlendFunction.ADD} />
+      <EffectComposer multisampling={0}>
+        <Bloom luminanceThreshold={0.8} luminanceSmoothing={0.025} intensity={0.6} />
+        <Vignette eskil={false} offset={0.25} darkness={0.2} />
+        <Noise opacity={0.015} premultiply blendFunction={BlendFunction.ADD} />
       </EffectComposer>
     );
   }
 
   // High quality
   return (
-    <EffectComposer multisampling={8}>
-      <SMAA />
-      <DepthOfField
-        focusDistance={focusDistance}
-        focalLength={focalLength}
-        bokehScale={3.5}
-      />
+    <EffectComposer multisampling={0}>
       <Bloom
-        luminanceThreshold={0.65}
+        luminanceThreshold={0.75}
         luminanceSmoothing={0.025}
-        intensity={1.2}
+        intensity={0.9}
         kernelSize={3}
       />
       <ChromaticAberration
-        offset={new Vector2(0.0008, 0.0005)}
+        offset={new Vector2(0.0006, 0.0004)}
         radialModulation={false}
         modulationOffset={0}
       />
-      <Noise opacity={0.032} premultiply blendFunction={BlendFunction.ADD} />
-      <Vignette eskil={false} offset={0.22} darkness={0.8} />
+      <Noise opacity={0.018} premultiply blendFunction={BlendFunction.ADD} />
+      <Vignette eskil={false} offset={0.22} darkness={0.28} />
     </EffectComposer>
   );
 }

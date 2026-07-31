@@ -39,16 +39,16 @@ export function Windows() {
       {[-3, -1, 1, 3].map((x, i) => (
         <mesh key={i} position={[x, 2.0, 4.97]}>
           <boxGeometry args={[0.06, 4.5, 0.06]} />
-          <meshStandardMaterial color="#1A0D08" roughness={0.3} metalness={0.2} />
+          <meshStandardMaterial color="#B08D3E" roughness={0.3} metalness={0.35} />
         </mesh>
       ))}
       <mesh position={[0, 2.0, 4.97]}>
         <boxGeometry args={[10.1, 0.06, 0.06]} />
-        <meshStandardMaterial color="#1A0D08" roughness={0.3} metalness={0.2} />
+        <meshStandardMaterial color="#B08D3E" roughness={0.3} metalness={0.35} />
       </mesh>
       <mesh position={[0, 0.0, 4.97]}>
         <boxGeometry args={[10.1, 0.06, 0.06]} />
-        <meshStandardMaterial color="#1A0D08" roughness={0.3} metalness={0.2} />
+        <meshStandardMaterial color="#B08D3E" roughness={0.3} metalness={0.35} />
       </mesh>
 
       {/* Left-side window */}
@@ -93,7 +93,7 @@ function NeonSign() {
       {/* Horizontal bar behind letters */}
       <mesh>
         <boxGeometry args={[3.8, 0.08, 0.04]} />
-        <meshStandardMaterial color="#1A0D08" roughness={0.8} />
+        <meshStandardMaterial color="#8A6A3E" roughness={0.5} metalness={0.3} />
       </mesh>
 
       {/* Glowing tubes — simplified as rounded boxes */}

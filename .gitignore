@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# runtime user uploads (avatars, etc.)
+/public/uploads/
+
+# local screenshots / temp artifacts
+/_final_*.png

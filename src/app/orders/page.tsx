@@ -30,19 +30,19 @@ export default function OrdersPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 py-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 dark:border-stone-800 pb-4">
+    <div className="min-h-screen bg-[#fcf9f4] px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl space-y-8">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#e8e4dd] pb-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">Order History & Live Status</h1>
-            <p className="text-xs text-stone-500">Track active kitchen preparation and view past artisan receipts.</p>
+            <h1 className="aura-display text-3xl font-bold text-[#33210d]">Order History & Live Status</h1>
+            <p className="text-xs text-[#4e453d]">Track active kitchen preparation and view past artisan receipts.</p>
           </div>
 
           <button
             onClick={fetchOrders}
-            className="inline-flex items-center gap-1.5 bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-xs font-semibold px-3 py-2 rounded-xl transition text-stone-800 dark:text-stone-200"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#f0ede9] px-3 py-2 text-xs font-semibold text-[#4b3621] transition hover:bg-[#e5e2dd]"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh Status</span>
           </button>
         </div>
@@ -56,48 +56,48 @@ export default function OrdersPage() {
             return (
               <div
                 key={order.id}
-                className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-4"
+                className="space-y-4 rounded-3xl border border-[#e8e4dd] bg-[#fcf9f4] p-6 shadow-sm"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 dark:border-stone-800 pb-3">
+                <div className="flex flex-col justify-between gap-2 border-b border-[#e8e4dd] pb-3 sm:flex-row sm:items-center">
                   <div>
-                    <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+                    <span className="font-mono text-xs font-bold text-[#4b3621]">
                       {order.orderNumber}
                     </span>
-                    <h3 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">
+                    <h3 className="aura-display text-lg font-bold text-[#33210d]">
                       {order.customerName}
                     </h3>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <span
-                      className={`text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider ${
+                      className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
                         isCompleted
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                          ? 'border border-emerald-500/20 bg-emerald-500/10 text-emerald-600'
                           : isReady
-                          ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 animate-pulse'
-                          : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
+                          ? 'animate-pulse border border-[#4b3621]/20 bg-[#efe0cd] text-[#4b3621]'
+                          : 'border border-blue-500/20 bg-blue-500/10 text-blue-600'
                       }`}
                     >
                       {order.status}
                     </span>
-                    <span className="font-extrabold text-stone-900 dark:text-stone-100">
+                    <span className="font-extrabold text-[#33210d]">
                       {formatPrice(order.totalAmount)}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-                  <div className="text-xs text-stone-500 space-y-1">
-                    <p>Order Type: <strong className="capitalize text-stone-800 dark:text-stone-200">{order.type}</strong></p>
-                    <p>Date: {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                <div className="flex flex-col justify-between gap-4 pt-2 sm:flex-row sm:items-center">
+                  <div className="space-y-1 text-xs text-[#4e453d]">
+                    <p>Order Type: <strong className="capitalize text-[#33210d]">{order.type}</strong></p>
+                    <p>Date: {new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</p>
                   </div>
 
                   <Link
                     href={`/orders/${order.id}`}
-                    className="inline-flex items-center justify-center gap-1.5 bg-stone-900 hover:bg-stone-800 dark:bg-amber-500 dark:hover:bg-amber-600 text-white dark:text-stone-950 text-xs font-bold px-5 py-2.5 rounded-xl transition"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#4b3621] px-5 py-2.5 text-xs font-bold text-[#efe0cd] transition hover:bg-[#33210d]"
                   >
                     <span>Track Order Progress</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>

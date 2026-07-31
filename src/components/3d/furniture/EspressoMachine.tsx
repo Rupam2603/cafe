@@ -65,10 +65,10 @@ export function EspressoMachine({ position = [0, 0, 0] }: EspressoMachineProps) 
         <meshStandardMaterial color="#888888" roughness={0.12} metalness={0.8} />
       </mesh>
 
-      {/* Portafilter handle */}
+      {/* Portafilter handle — warm walnut */}
       <mesh position={[-0.1, -0.04, 0.22]} rotation={[0.3, 0, 0.2]} castShadow>
         <cylinderGeometry args={[0.018, 0.018, 0.22, 10]} />
-        <meshStandardMaterial color="#2A1808" roughness={0.6} metalness={0.05} />
+        <meshStandardMaterial color="#8B5A30" roughness={0.6} metalness={0.05} />
       </mesh>
 
       {/* ── Steam wand ── */}

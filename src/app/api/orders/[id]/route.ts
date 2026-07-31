@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { emitToRoom } from '@/lib/socket';
 import { sendOrderStatusEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,10 @@ export async function PATCH(
         updated.status
       ).catch((err) => console.error('Status email error:', err));
     }
+
+    // Realtime: push the new status to the customer's tracker and admin boards.
+    emitToRoom(`order:${id}`, 'order:updated', updated);
+    emitToRoom('admin', 'order:updated', updated);
 
     return NextResponse.json(updated);
   } catch (error: any) {

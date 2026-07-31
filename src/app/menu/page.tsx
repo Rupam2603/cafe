@@ -2,10 +2,19 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { Search, Filter, Plus, Coffee, Sparkles, X, Check, Clock } from 'lucide-react';
+import Link from 'next/link';
+import { Search, Filter, Plus, Coffee, X, Check, Clock, ArrowRight } from 'lucide-react';
 import { useCart } from '@/components/providers/cart-provider';
 import { formatPrice } from '@/lib/utils';
 import { fetchMenuItems, type MenuItem } from '@/lib/api';
+import { AuraHeader } from '@/components/aura/aura-header';
+import { AuraFooter } from '@/components/aura/aura-footer';
+
+/** Menu page imagery from the "Aura Cafe — Brewing Moments" design kit. */
+const LATTE_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuDJMYM1_eh2nP4OirCo_zSoyQmBr9sdGcGgDtvHMfYFtnXUGp2Nv-ZoMm3JIvNPetk2wDEInpHBQLkwtbKBAXfe-BW2aCq3nqAlQ68CAnUBZ3U0B2QFuJ9lYfZVcAcXmwa-2IPs_0N4T-M4MTjPtgqRvbnGWv0lbQ22pDgS0LXtev7ObguNkUDn-oKl54M2A0qkxfwZqOe81AvObALsUkl9GcWKug0GsrI5xF2AvQfKHteP9imfT9uVoQ';
+const BREW_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuBQQQ_WfKvhmoIZNgkEUqyVDHDoOGAP-27FvEb7bU0nJhtE2leIwrdRAUF0ITVWwRqmdGlsT7CChaROOrdp0Uc4IfsOTRzZvq1woXcd0-iUwtlGiQsf9qeMCp_VHRBHcRKZbciq6TrmRPSw0mgKjyScNl87gkTJq_HeWECLywqkWZJ9fAjTkEugQ5JgwTlX8UAeNqrHlacwyWY-fqqRajWbpx6cAz5Ua6fLn6QkaD9-d5s9XPl0HIHKug';
 
 export default function MenuPage() {
   const { addItem } = useCart();
@@ -15,9 +24,21 @@ export default function MenuPage() {
   const [selectedDietary, setSelectedDietary] = useState<string>('all');
 
   useEffect(() => {
-    fetchMenuItems()
-      .then((items) => setMenuItems(items))
-      .catch(() => setMenuItems([]));
+    let cancelled = false;
+    const load = async (attempt = 0) => {
+      const items = await fetchMenuItems();
+      if (cancelled) return;
+      // Retry briefly to ride out transient dev-mode request aborts.
+      if (items.length === 0 && attempt < 2) {
+        setTimeout(() => load(attempt + 1), 400);
+        return;
+      }
+      setMenuItems(items);
+    };
+    load();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Item detail dialog modal state
@@ -85,56 +106,67 @@ export default function MenuPage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Header Title */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-3.5 py-1 rounded-full text-xs font-semibold text-amber-600 dark:text-amber-400">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>ARTISANAL ROASTS & FRESHLY BAKED DAILY</span>
-          </div>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-stone-900 dark:text-stone-100">
-            Our Menu & Roastery Offerings
-          </h1>
-          <p className="text-stone-600 dark:text-stone-400 text-sm sm:text-base">
-            Every item is crafted with premium ingredients, precision temperature control, and uncompromised passion.
-          </p>
-        </div>
+    <div className="aura-home min-h-screen bg-[#fcf9f4] text-[#1c1c19]">
+      <AuraHeader />
 
-        {/* Search & Category Filter Section */}
-        <div className="space-y-4">
+      {/* Hero — Our Offerings */}
+      <section className="relative h-[60vh] min-h-[500px] w-full overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${LATTE_IMG})` }}
+        />
+        <div className="absolute inset-0 bg-[#4b3621]/40 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#fcf9f4]/20 via-transparent to-[#fcf9f4]" />
+        <div className="relative z-10 flex h-full items-center justify-center px-5">
+          <div className="max-w-2xl rounded-xl border border-white/60 bg-[rgba(252,249,244,0.88)] p-8 text-center shadow-[0_20px_60px_rgba(75,54,33,0.28)] backdrop-blur-[12px] md:p-12">
+            <h1 className="aura-display text-4xl font-bold tracking-tight text-[#33210d] md:text-5xl">
+              Our Offerings
+            </h1>
+            <p className="mt-4 text-sm leading-relaxed text-[#4e453d] md:text-base">
+              Crafted with intention, served with warmth. Every item on our menu is
+              built around ethically sourced beans, seasonal produce, and uncompromised passion.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto w-full max-w-[1280px] space-y-8 px-5 py-14 md:px-16">
+
+        {/* Search & Filters */}
+        <div className="space-y-5">
           {/* Search Bar & Diet Selector */}
-          <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
             <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7a7065]" />
               <input
                 type="text"
                 placeholder="Search coffee, pastries, mains..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] py-2.5 pl-10 pr-4 text-sm text-[#1c1c19] placeholder:text-[#7a7065] transition focus:border-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]/20"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7a7065] hover:text-[#33210d]"
+                  aria-label="Clear search"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="h-4 w-4" />
                 </button>
               )}
             </div>
 
             {/* Dietary Tags */}
-            <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0">
-              <Filter className="w-4 h-4 text-amber-500 shrink-0" />
+            <div className="flex w-full items-center gap-2 overflow-x-auto pb-2 sm:w-auto sm:pb-0">
+              <Filter className="h-4 w-4 shrink-0 text-[#4b3621]" />
               {dietaryFilters.map((diet) => (
                 <button
                   key={diet.id}
                   onClick={() => setSelectedDietary(diet.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
+                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                     selectedDietary === diet.id
-                      ? 'bg-amber-500 text-stone-950 font-bold'
-                      : 'bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400 hover:border-amber-500/40'
+                      ? 'bg-[#4b3621] font-bold text-[#efe0cd]'
+                      : 'border border-[#d2c4ba] bg-[#f6f3ee] text-[#4e453d] hover:border-[#4b3621]'
                   }`}
                 >
                   {diet.label}
@@ -144,15 +176,15 @@ export default function MenuPage() {
           </div>
 
           {/* Category Tabs */}
-          <div className="flex items-center gap-2 border-b border-stone-200 dark:border-stone-800 overflow-x-auto pb-3">
+          <div className="flex items-center gap-2 overflow-x-auto border-b border-[#e8e4dd] pb-3">
             {categories.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                className={`whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                   selectedCategory === cat.id
-                    ? 'bg-stone-900 text-white dark:bg-amber-500 dark:text-stone-950 shadow-sm'
-                    : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-900'
+                    ? 'bg-[#4b3621] text-[#efe0cd] shadow-sm'
+                    : 'text-[#4e453d] hover:bg-[#f0ede9]'
                 }`}
               >
                 {cat.label}
@@ -164,17 +196,17 @@ export default function MenuPage() {
         {/* Menu Items Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredItems.length === 0 ? (
-            <div className="col-span-full py-16 text-center space-y-3">
-              <Coffee className="w-12 h-12 text-stone-400 mx-auto" />
-              <h3 className="font-serif text-xl font-bold text-stone-800 dark:text-stone-200">No menu items found</h3>
-              <p className="text-sm text-stone-500">Try adjusting your search query or dietary filter.</p>
+            <div className="col-span-full space-y-3 py-16 text-center">
+              <Coffee className="mx-auto h-12 w-12 text-[#b9a98f]" />
+              <h3 className="aura-display text-xl font-bold text-[#33210d]">No menu items found</h3>
+              <p className="text-sm text-[#4e453d]">Try adjusting your search query or dietary filter.</p>
               <button
                 onClick={() => {
                   setSelectedCategory('all');
                   setSearchQuery('');
                   setSelectedDietary('all');
                 }}
-                className="bg-amber-600 text-white text-xs font-semibold px-4 py-2 rounded-xl"
+                className="rounded-lg bg-[#4b3621] px-4 py-2 text-xs font-semibold text-[#efe0cd]"
               >
                 Reset Filters
               </button>
@@ -183,21 +215,21 @@ export default function MenuPage() {
             filteredItems.map((item) => (
               <div
                 key={item.id}
-                className="group rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+                className="group flex flex-col justify-between overflow-hidden rounded-xl bg-[#f0ede9] shadow-[0_10px_30px_-10px_rgba(75,54,33,0.08)] transition-all duration-300 hover:shadow-[0_20px_40px_-12px_rgba(75,54,33,0.18)]"
               >
                 <div>
                   {/* Image */}
                   <div
                     onClick={() => handleOpenCustomizer(item)}
-                    className="relative h-52 w-full overflow-hidden bg-stone-100 dark:bg-stone-950 cursor-pointer"
+                    className="relative h-52 w-full cursor-pointer overflow-hidden bg-[#ebe8e3]"
                   >
                     <Image
                       src={item.image}
                       alt={item.name}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute top-3 left-3 flex flex-wrap gap-1">
+                    <div className="absolute left-3 top-3 flex flex-wrap gap-1">
                       {String(item?.dietary ?? '')
                         .split(',')
                         .map((tag) => tag.trim())
@@ -205,7 +237,7 @@ export default function MenuPage() {
                         .map((tag) => (
                           <span
                             key={tag}
-                            className="bg-stone-950/80 backdrop-blur-xs text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/20"
+                            className="rounded-full bg-[#d5e9bf] px-2 py-0.5 text-[10px] font-bold text-[#1a290d]"
                           >
                             {tag}
                           </span>
@@ -214,36 +246,36 @@ export default function MenuPage() {
                   </div>
 
                   {/* Content */}
-                  <div className="p-5 space-y-2">
-                    <div className="flex justify-between items-start gap-2">
+                  <div className="space-y-2 p-5">
+                    <div className="flex items-start justify-between gap-2">
                       <h3
                         onClick={() => handleOpenCustomizer(item)}
-                        className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer transition"
+                        className="aura-display cursor-pointer text-lg font-bold text-[#33210d] transition hover:text-[#4b3621]"
                       >
                         {item.name}
                       </h3>
-                      <span className="font-extrabold text-amber-600 dark:text-amber-400 text-base">
+                      <span className="text-base font-bold text-[#33210d]">
                         {formatPrice(item.price)}
                       </span>
                     </div>
-                    <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2">
+                    <p className="line-clamp-2 text-xs leading-relaxed text-[#4e453d]">
                       {item.description}
                     </p>
                   </div>
                 </div>
 
                 {/* Footer Action */}
-                <div className="p-5 pt-0 flex items-center justify-between border-t border-stone-100 dark:border-stone-800/80 mt-2">
-                  <span className="text-[11px] text-stone-400 flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-amber-400" />
+                <div className="mt-2 flex items-center justify-between border-t border-[#e8e4dd] p-5 pt-4">
+                  <span className="flex items-center gap-1 text-[11px] text-[#7a7065]">
+                    <Clock className="h-3 w-3 text-[#4b3621]" />
                     {item.prepTime || 'Fresh'}
                   </span>
 
                   <button
                     onClick={() => handleOpenCustomizer(item)}
-                    className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs px-4 py-2 rounded-xl transition shadow"
+                    className="flex items-center gap-1.5 rounded-lg bg-[#4b3621] px-4 py-2 text-xs font-bold text-[#efe0cd] transition hover:bg-[#33210d] active:scale-95"
                   >
-                    <Plus className="w-4 h-4 stroke-[3]" />
+                    <Plus className="h-4 w-4 stroke-[3]" />
                     <span>Customize & Add</span>
                   </button>
                 </div>
@@ -255,34 +287,35 @@ export default function MenuPage() {
 
       {/* Item Customization Modal Dialog */}
       {activeItem && (
-        <div className="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#33210d]/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg overflow-hidden rounded-xl border border-[#e8e4dd] bg-[#fcf9f4] shadow-2xl">
             {/* Modal Header */}
-            <div className="relative h-48 w-full bg-stone-950">
+            <div className="relative h-48 w-full bg-[#33210d]">
               <Image src={activeItem.image} alt={activeItem.name} fill className="object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1c1c19]/80 via-[#1c1c19]/30 to-transparent" />
               <button
                 onClick={() => setActiveItem(null)}
-                className="absolute top-4 right-4 p-2 rounded-full bg-stone-950/70 text-stone-300 hover:text-white transition"
+                className="absolute right-4 top-4 rounded-full bg-[#1c1c19]/60 p-2 text-[#efe0cd] transition hover:text-white"
+                aria-label="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" />
               </button>
               <div className="absolute bottom-4 left-6 right-6">
-                <h3 className="font-serif text-2xl font-bold text-white">{activeItem.name}</h3>
-                <p className="text-amber-400 font-extrabold text-lg">{formatPrice(activeItem.price)}</p>
+                <h3 className="aura-display text-2xl font-bold text-white">{activeItem.name}</h3>
+                <p className="text-lg font-bold text-[#bd9f83]">{formatPrice(activeItem.price)}</p>
               </div>
             </div>
 
             {/* Customization Options */}
-            <div className="p-6 space-y-5 max-h-[60vh] overflow-y-auto">
-              <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+            <div className="max-h-[60vh] space-y-5 overflow-y-auto p-6">
+              <p className="text-xs leading-relaxed text-[#4e453d]">
                 {activeItem.description}
               </p>
 
               {/* Size Choice */}
               {['coffee', 'tea'].includes(activeItem.category) && (
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+                  <label className="text-xs font-bold uppercase tracking-wider text-[#33210d]">
                     Select Size
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -290,10 +323,10 @@ export default function MenuPage() {
                       <button
                         key={size}
                         onClick={() => setSizeOption(size)}
-                        className={`py-2 rounded-xl text-xs font-semibold border transition ${
+                        className={`rounded-lg border py-2 text-xs font-semibold transition ${
                           sizeOption === size
-                            ? 'bg-amber-500 text-stone-950 border-amber-500'
-                            : 'border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-amber-500/40'
+                            ? 'border-[#4b3621] bg-[#4b3621] text-[#efe0cd]'
+                            : 'border-[#d2c4ba] bg-[#f6f3ee] text-[#4e453d] hover:border-[#4b3621]'
                         }`}
                       >
                         {size}
@@ -308,7 +341,7 @@ export default function MenuPage() {
               {/* Milk Option */}
               {['coffee', 'tea'].includes(activeItem.category) && (
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+                  <label className="text-xs font-bold uppercase tracking-wider text-[#33210d]">
                     Milk Option
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -316,10 +349,10 @@ export default function MenuPage() {
                       <button
                         key={milk}
                         onClick={() => setMilkOption(milk)}
-                        className={`py-2 px-3 rounded-xl text-xs font-semibold border text-left transition ${
+                        className={`rounded-lg border px-3 py-2 text-left text-xs font-semibold transition ${
                           milkOption === milk
-                            ? 'bg-amber-500 text-stone-950 border-amber-500'
-                            : 'border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-amber-500/40'
+                            ? 'border-[#4b3621] bg-[#4b3621] text-[#efe0cd]'
+                            : 'border-[#d2c4ba] bg-[#f6f3ee] text-[#4e453d] hover:border-[#4b3621]'
                         }`}
                       >
                         {milk}
@@ -330,21 +363,23 @@ export default function MenuPage() {
               )}
 
               {/* Quantity */}
-              <div className="flex items-center justify-between pt-2 border-t border-stone-100 dark:border-stone-800">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+              <div className="flex items-center justify-between border-t border-[#e8e4dd] pt-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#33210d]">
                   Quantity
                 </span>
-                <div className="flex items-center border border-stone-200 dark:border-stone-800 rounded-xl bg-stone-100 dark:bg-stone-950 p-1">
+                <div className="flex items-center rounded-lg border border-[#d2c4ba] bg-[#f6f3ee] p-1">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="px-2.5 py-1 text-stone-700 dark:text-stone-300 font-bold"
+                    className="px-2.5 py-1 font-bold text-[#4e453d]"
+                    aria-label="Decrease quantity"
                   >
                     -
                   </button>
-                  <span className="px-3 text-xs font-bold text-amber-500">{quantity}</span>
+                  <span className="px-3 text-xs font-bold text-[#33210d]">{quantity}</span>
                   <button
                     onClick={() => setQuantity(quantity + 1)}
-                    className="px-2.5 py-1 text-stone-700 dark:text-stone-300 font-bold"
+                    className="px-2.5 py-1 font-bold text-[#4e453d]"
+                    aria-label="Increase quantity"
                   >
                     +
                   </button>
@@ -353,24 +388,60 @@ export default function MenuPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-5 border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 flex items-center justify-between">
+            <div className="flex items-center justify-between border-t border-[#e8e4dd] bg-[#f6f3ee] p-5">
               <button
                 onClick={() => setActiveItem(null)}
-                className="text-xs font-semibold text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
+                className="text-xs font-semibold text-[#4e453d] hover:text-[#33210d]"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmAddToCart}
-                className="flex items-center gap-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-bold text-xs px-6 py-3 rounded-xl shadow-lg shadow-amber-600/20 transition"
+                className="flex items-center gap-2 rounded-lg bg-[#4b3621] px-6 py-3 text-xs font-bold text-[#efe0cd] shadow-lg transition hover:bg-[#33210d] active:scale-95"
               >
-                <Check className="w-4 h-4" />
+                <Check className="h-4 w-4" />
                 <span>Add to Cart ({formatPrice(activeItem.price * quantity)})</span>
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {/* The Art of the Brew */}
+      <section className="bg-[#f0ede9]">
+        <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-5 py-20 md:px-16 lg:grid-cols-2">
+          <div className="overflow-hidden rounded-xl">
+            <img
+              src={BREW_IMG}
+              alt="The pour-over ritual"
+              className="aspect-[4/3] w-full object-cover"
+              loading="lazy"
+            />
+          </div>
+          <div>
+            <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#675d4e]">
+              The Art of the Brew
+            </span>
+            <h2 className="aura-display mt-3 text-3xl font-bold tracking-tight text-[#33210d] md:text-4xl">
+              Precision in Every Pour
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#4e453d]">
+              From a 1:16 ratio to a 205°F bloom, our baristas treat each pour-over
+              as a measured ritual. The result is a bright, floral cup that lets the
+              terroir of the bean speak.
+            </p>
+            <Link
+              href="/about"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#4b3621] px-6 py-3 text-xs font-semibold uppercase tracking-[0.06em] text-[#efe0cd] transition hover:bg-[#33210d]"
+            >
+              Learn about our sourcing
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <AuraFooter />
     </div>
   );
 }

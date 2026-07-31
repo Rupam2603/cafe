@@ -42,18 +42,18 @@ export function Header() {
   return (
     <>
 
-      <header className="sticky top-0 z-40 w-full glass-panel transition-all duration-300">
+      <header className="sticky top-0 z-40 w-full border-b border-[#e8e4dd] bg-[#fcf9f4]/90 backdrop-blur-md transition-all duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-amber-400 flex items-center justify-center text-stone-900 shadow-md group-hover:scale-105 transition-transform duration-300">
-              <Coffee className="w-6 h-6 stroke-[2.5]" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#4b3621] text-[#efe0cd] shadow-md transition-transform duration-300 group-hover:scale-105">
+              <Coffee className="h-6 w-6 stroke-[2]" />
             </div>
             <div className="min-w-0">
-              <span className="block font-serif text-xl sm:text-2xl font-black tracking-[0.2em] text-amber-700 dark:text-amber-300 group-hover:text-amber-600 transition-colors">
-                AURA
+              <span className="aura-display block text-xl font-bold tracking-tight text-[#33210d] transition-colors sm:text-2xl">
+                Aura Cafe
               </span>
-              <span className="block text-[10px] uppercase tracking-[0.35em] text-stone-700 dark:text-stone-200 font-semibold">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.35em] text-[#675d4e]">
                 Artisan Roastery
               </span>
             </div>
@@ -68,16 +68,13 @@ export function Header() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`text-sm font-medium transition-colors hover:text-amber-600 relative py-1 ${
+                    className={`relative py-1 text-sm font-semibold uppercase tracking-[0.06em] transition-colors ${
                       isActive
-                        ? 'text-amber-600 dark:text-amber-400 font-semibold'
-                        : 'text-stone-700 dark:text-stone-300'
+                        ? 'text-[#33210d] underline underline-offset-8'
+                        : 'text-[#4e453d] hover:text-[#33210d]'
                     }`}
                   >
                     {link.name}
-                    {isActive && (
-                      <span className="absolute bottom-0 left-0 w-full h-0.5 bg-amber-500 rounded-full" />
-                    )}
                   </Link>
                 );
               })}
@@ -89,29 +86,29 @@ export function Header() {
             {role === 'admin' ? (
               <Link
                 href="/admin"
-                className="flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-sm"
+                className="flex items-center gap-2 rounded-lg bg-[#4b3621] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] text-[#efe0cd] shadow-sm transition hover:bg-[#33210d] active:scale-95"
               >
-                <ShieldCheck className="w-4 h-4" />
+                <ShieldCheck className="h-4 w-4" />
                 <span>Admin Dashboard</span>
               </Link>
             ) : (
               <>
                 <Link
                   href="/reservations"
-                  className="hidden lg:flex items-center gap-2 bg-stone-900 hover:bg-stone-800 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-white dark:text-amber-300 text-xs font-semibold px-4 py-2.5 rounded-xl border border-stone-800 dark:border-amber-500/30 transition shadow-sm"
+                  className="hidden items-center gap-2 rounded-lg bg-[#4b3621] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] text-[#efe0cd] shadow-sm transition hover:bg-[#33210d] active:scale-95 lg:flex"
                 >
-                  <Calendar className="w-4 h-4 text-amber-400" />
+                  <Calendar className="h-4 w-4" />
                   <span>Reserve Table</span>
                 </Link>
 
                 <button
                   onClick={() => setIsCartOpen(true)}
-                  className="relative p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-amber-100 transition"
+                  className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#33210d] transition hover:bg-[#efe0cd]"
                   aria-label="Open Cart"
                 >
-                  <ShoppingBag className="w-5 h-5" />
+                  <ShoppingBag className="h-5 w-5" />
                   {cartCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-500 text-stone-950 font-bold text-[11px] flex items-center justify-center shadow-md animate-bounce">
+                    <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#4b3621] text-[10px] font-bold text-[#efe0cd] shadow-md">
                       {cartCount}
                     </span>
                   )}
@@ -120,12 +117,12 @@ export function Header() {
                 {/* User Menu / Login Button */}
                 <div className="relative">
                   {status === 'loading' ? (
-                    <div className="w-10 h-10 rounded-xl bg-stone-200 dark:bg-stone-800 animate-pulse" />
+                    <div className="h-10 w-10 animate-pulse rounded-full bg-[#e5e2dd]" />
                   ) : session ? (
                     <div className="relative">
                       <button
                         onClick={() => setUserMenuOpen(!userMenuOpen)}
-                        className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-amber-100 transition"
+                        className="flex h-10 items-center gap-1.5 rounded-full px-2.5 text-[#33210d] transition hover:bg-[#efe0cd]"
                         aria-label="User Menu"
                         aria-expanded={userMenuOpen}
                       >
@@ -134,52 +131,52 @@ export function Header() {
                       </button>
 
                       {userMenuOpen && (
-                        <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-stone-900 rounded-xl shadow-lg border border-stone-200 dark:border-stone-800 py-2 z-50 animate-fade-in">
-                          <div className="px-4 py-3 border-b border-stone-200 dark:border-stone-800">
-                            <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">{session.user?.name || 'User'}</p>
-                            <p className="text-xs text-stone-500 dark:text-stone-400 capitalize">{session.user?.role || 'customer'}</p>
-                            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">{session.user?.email}</p>
+                        <div className="absolute right-0 z-50 mt-2 w-56 rounded-xl border border-[#e8e4dd] bg-[#fcf9f4] py-2 shadow-lg animate-fade-in">
+                          <div className="border-b border-[#e8e4dd] px-4 py-3">
+                            <p className="text-sm font-semibold text-[#33210d]">{session.user?.name || 'User'}</p>
+                            <p className="text-xs capitalize text-[#4e453d]">{session.user?.role || 'customer'}</p>
+                            <p className="mt-1 text-xs text-[#4e453d]">{session.user?.email}</p>
                           </div>
                           <Link
                             href="/profile"
                             onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#4e453d] hover:bg-[#f6f3ee]"
                           >
-                            <User className="w-5 h-5" />
+                            <User className="h-5 w-5" />
                             <span>My Profile</span>
                           </Link>
                           <Link
                             href="/orders"
                             onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#4e453d] hover:bg-[#f6f3ee]"
                           >
-                            <ShoppingBag className="w-5 h-5" />
+                            <ShoppingBag className="h-5 w-5" />
                             <span>My Orders</span>
                           </Link>
                           <Link
                             href="/loyalty"
                             onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#4e453d] hover:bg-[#f6f3ee]"
                           >
-                            <Coffee className="w-5 h-5" />
+                            <Coffee className="h-5 w-5" />
                             <span>Loyalty Rewards</span>
                           </Link>
                           {['admin', 'staff'].includes(session.user?.role || '') && (
                             <Link
                               href="/admin"
                               onClick={() => setUserMenuOpen(false)}
-                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-amber-600 dark:text-amber-400 hover:bg-amber-50/10 dark:hover:bg-amber-900/20 font-medium"
+                              className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[#4b3621] hover:bg-[#efe0cd]"
                             >
-                              <ShieldCheck className="w-5 h-5" />
+                              <ShieldCheck className="h-5 w-5" />
                               <span>Admin Dashboard</span>
                             </Link>
                           )}
-                          <hr className="my-2 border-stone-200 dark:border-stone-800" />
+                          <hr className="my-2 border-[#e8e4dd]" />
                           <button
                             onClick={handleSignOut}
-                            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                            className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-[#ba1a1a] hover:bg-[#ffdad6]"
                           >
-                            <LogOut className="w-5 h-5" />
+                            <LogOut className="h-5 w-5" />
                             <span>Sign Out</span>
                           </button>
                         </div>
@@ -188,9 +185,9 @@ export function Header() {
                   ) : (
                     <Link
                       href="/login"
-                      className="hidden sm:flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-sm"
+                      className="hidden items-center gap-2 rounded-lg bg-[#4b3621] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] text-[#efe0cd] shadow-sm transition hover:bg-[#33210d] active:scale-95 sm:flex"
                     >
-                      <User className="w-4 h-4" />
+                      <User className="h-4 w-4" />
                       <span>Sign In</span>
                     </Link>
                   )}
@@ -199,10 +196,10 @@ export function Header() {
                 {/* Mobile Profile Link (fallback for mobile) */}
                 <Link
                   href="/profile"
-                  className="hidden sm:flex items-center justify-center p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-amber-100 transition"
+                  className="hidden h-10 w-10 items-center justify-center rounded-full text-[#33210d] transition hover:bg-[#efe0cd] sm:flex"
                   title="Customer Profile & Loyalty"
                 >
-                  <User className="w-5 h-5" />
+                  <User className="h-5 w-5" />
                 </Link>
               </>
             )}
@@ -210,7 +207,7 @@ export function Header() {
             {/* Mobile menu button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-800 transition"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#33210d] transition hover:bg-[#efe0cd] md:hidden"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -220,17 +217,17 @@ export function Header() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 px-4 pt-3 pb-6 space-y-3">
+          <div className="space-y-3 border-t border-[#e8e4dd] bg-[#fcf9f4] px-4 pb-6 pt-3 md:hidden">
             <div className="space-y-1">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`block px-3 py-2.5 rounded-lg text-base font-medium transition ${
+                  className={`block rounded-lg px-3 py-2.5 text-base font-medium transition ${
                     pathname === link.href
-                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold'
-                      : 'text-stone-700 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-stone-800'
+                      ? 'bg-[#efe0cd] font-semibold text-[#33210d]'
+                      : 'text-[#4e453d] hover:bg-[#f6f3ee]'
                   }`}
                 >
                   {link.name}
@@ -238,14 +235,14 @@ export function Header() {
               ))}
             </div>
 
-            <div className="pt-3 border-t border-stone-200 dark:border-stone-800 space-y-2">
-              <p className="px-3 text-xs font-semibold text-stone-400 uppercase tracking-wider">Customer Portal</p>
+            <div className="space-y-2 border-t border-[#e8e4dd] pt-3">
+              <p className="px-3 text-xs font-semibold uppercase tracking-wider text-[#7a7065]">Customer Portal</p>
               {customerLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-stone-800"
+                  className="block rounded-lg px-3 py-2 text-sm text-[#4e453d] hover:bg-[#f6f3ee]"
                 >
                   {link.name}
                 </Link>
@@ -254,24 +251,24 @@ export function Header() {
 
             {/* Mobile User Menu */}
             {status === 'loading' ? (
-              <div className="h-12 bg-stone-200 dark:bg-stone-800 animate-pulse rounded-xl" />
+              <div className="h-12 animate-pulse rounded-xl bg-[#e5e2dd]" />
             ) : session ? (
-              <div className="pt-3 border-t border-stone-200 dark:border-stone-800 space-y-2">
-                <div className="px-3 py-2 bg-amber-50/50 dark:bg-amber-900/20 rounded-xl">
-                  <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">{session.user?.name || 'User'}</p>
-                  <p className="text-xs text-stone-500 dark:text-stone-400 capitalize">{session.user?.role || 'customer'}</p>
+              <div className="space-y-2 border-t border-[#e8e4dd] pt-3">
+                <div className="rounded-xl bg-[#efe0cd]/60 px-3 py-2">
+                  <p className="text-sm font-semibold text-[#33210d]">{session.user?.name || 'User'}</p>
+                  <p className="text-xs capitalize text-[#4e453d]">{session.user?.role || 'customer'}</p>
                 </div>
                 <Link
                   href="/profile"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-stone-800"
+                  className="block rounded-lg px-3 py-2 text-sm text-[#4e453d] hover:bg-[#f6f3ee]"
                 >
                   My Profile
                 </Link>
                 <Link
                   href="/orders"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-stone-800"
+                  className="block rounded-lg px-3 py-2 text-sm text-[#4e453d] hover:bg-[#f6f3ee]"
                 >
                   My Orders
                 </Link>
@@ -279,14 +276,14 @@ export function Header() {
                   <Link
                     href="/admin"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-lg text-sm text-amber-600 dark:text-amber-400 font-medium hover:bg-amber-50/10 dark:hover:bg-amber-900/20"
+                    className="block rounded-lg px-3 py-2 text-sm font-medium text-[#4b3621] hover:bg-[#efe0cd]"
                   >
                     Admin Dashboard
                   </Link>
                 )}
                 <button
                   onClick={handleSignOut}
-                  className="w-full text-left px-3 py-2 rounded-lg text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                  className="w-full rounded-lg px-3 py-2 text-left text-sm text-[#ba1a1a] hover:bg-[#ffdad6]"
                 >
                   Sign Out
                 </button>
@@ -296,9 +293,9 @@ export function Header() {
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3 rounded-xl transition shadow"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#4b3621] px-6 py-3 text-xs font-semibold uppercase tracking-[0.06em] text-[#efe0cd] shadow transition hover:bg-[#33210d]"
                 >
-                  <User className="w-4 h-4" />
+                  <User className="h-4 w-4" />
                   <span>Sign In</span>
                 </Link>
               </div>
@@ -308,9 +305,9 @@ export function Header() {
               <Link
                 href="/reservations"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3 rounded-xl transition shadow"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#4b3621] px-6 py-3 text-xs font-semibold uppercase tracking-[0.06em] text-[#efe0cd] shadow transition hover:bg-[#33210d]"
               >
-                <Calendar className="w-4 h-4" />
+                <Calendar className="h-4 w-4" />
                 <span>Reserve a Table</span>
               </Link>
             </div>

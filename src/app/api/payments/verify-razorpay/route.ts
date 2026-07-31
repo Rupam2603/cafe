@@ -32,6 +32,8 @@ export async function POST(request: Request) {
       paymentMethod,
       loyaltyPointsRedeemed,
       loyaltyDiscountAmount,
+      giftCardCode,
+      giftCardDiscountAmount,
     } = body;
 
     const rzpPaymentId = paymentId || razorpay_payment_id;
@@ -127,6 +129,20 @@ export async function POST(request: Request) {
               description: `Points redeemed on Order ${orderNumber} (₹${loyaltyDiscountAmount || 0} off)`,
               orderId: newOrder.id,
             },
+          });
+        }
+      }
+
+      // Gift card: deduct the applied amount from the card balance (deactivate when fully spent).
+      const gcCode = (giftCardCode || '').toString().toUpperCase().trim();
+      const gcDiscount = parseFloat(giftCardDiscountAmount || '0');
+      if (gcCode && gcDiscount > 0) {
+        const card = await prisma.giftCard.findUnique({ where: { code: gcCode } });
+        if (card && card.active) {
+          const newBalance = Math.max(0, card.balance - gcDiscount);
+          await prisma.giftCard.update({
+            where: { id: card.id },
+            data: { balance: newBalance, active: newBalance > 0 },
           });
         }
       }

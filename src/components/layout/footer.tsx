@@ -4,73 +4,73 @@ import { Coffee, MapPin, Phone, Mail, Clock, Award, Share2, Globe, MessageCircle
 
 export function Footer() {
   return (
-    <footer className="bg-stone-950 text-stone-300 border-t border-stone-800/80 pt-16 pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+    <footer className="border-t border-[#e8e4dd] bg-[#f0ede9]">
+      <div className="mx-auto w-full max-w-[1280px] px-5 md:px-16">
+        <div className="grid grid-cols-1 gap-10 py-16 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Col */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-stone-950">
-                <Coffee className="w-6 h-6 stroke-[2.5]" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#4b3621] text-[#efe0cd]">
+                <Coffee className="h-6 w-6 stroke-[2]" />
               </div>
               <div>
-                <span className="font-serif text-2xl font-bold tracking-tight text-white">AURA</span>
-                <span className="block text-[10px] uppercase tracking-[0.25em] text-amber-400 font-medium">Artisan Roastery</span>
+                <span className="aura-display block text-2xl font-bold tracking-tight text-[#33210d]">Aura Cafe</span>
+                <span className="block text-[10px] font-medium uppercase tracking-[0.25em] text-[#675d4e]">Artisan Roastery</span>
               </div>
             </div>
-            <p className="text-sm text-stone-400 leading-relaxed">
-              Crafting extraordinary coffee experiences, hand-laminated French viennoiserie, and gourmet farm-to-table cuisine in an immersive luxury atmosphere.
+            <p className="text-sm leading-relaxed text-[#4e453d]">
+              Crafting extraordinary coffee experiences, hand-laminated French viennoiserie, and gourmet farm-to-table cuisine in an immersive, warm atmosphere.
             </p>
             <div className="flex items-center gap-3 pt-2">
-              <a href="#" className="p-2 rounded-lg bg-stone-900 hover:bg-amber-500/20 hover:text-amber-400 text-stone-400 transition" aria-label="Share">
-                <Share2 className="w-4 h-4" />
+              <a href="#" className="rounded-lg bg-[#e5e2dd] p-2 text-[#4e453d] transition hover:bg-[#4b3621] hover:text-[#efe0cd]" aria-label="Share">
+                <Share2 className="h-4 w-4" />
               </a>
-              <a href="#" className="p-2 rounded-lg bg-stone-900 hover:bg-amber-500/20 hover:text-amber-400 text-stone-400 transition" aria-label="Website">
-                <Globe className="w-4 h-4" />
+              <a href="#" className="rounded-lg bg-[#e5e2dd] p-2 text-[#4e453d] transition hover:bg-[#4b3621] hover:text-[#efe0cd]" aria-label="Website">
+                <Globe className="h-4 w-4" />
               </a>
-              <a href="#" className="p-2 rounded-lg bg-stone-900 hover:bg-amber-500/20 hover:text-amber-400 text-stone-400 transition" aria-label="Community">
-                <MessageCircle className="w-4 h-4" />
+              <a href="#" className="rounded-lg bg-[#e5e2dd] p-2 text-[#4e453d] transition hover:bg-[#4b3621] hover:text-[#efe0cd]" aria-label="Community">
+                <MessageCircle className="h-4 w-4" />
               </a>
             </div>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="font-serif text-lg font-semibold text-white mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <h3 className="aura-display mb-4 flex items-center gap-2 text-lg font-semibold text-[#33210d]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#4b3621]"></span>
               Explore Aura
             </h3>
             <ul className="space-y-2.5 text-sm">
-              <li><Link href="/menu" className="hover:text-amber-400 transition">Artisanal Menu</Link></li>
-              <li><Link href="/about" className="hover:text-amber-400 transition">Our Roasting Philosophy</Link></li>
-              <li><Link href="/reservations" className="hover:text-amber-400 transition">Table Reservations</Link></li>
-              <li><Link href="/loyalty" className="hover:text-amber-400 transition">Aura Club & Rewards</Link></li>
-              <li><Link href="/gift-cards" className="hover:text-amber-400 transition">Digital Gift Cards</Link></li>
-              <li><Link href="/gallery" className="hover:text-amber-400 transition">Photo & Event Gallery</Link></li>
+              <li><Link href="/menu" className="text-[#4e453d] transition hover:text-[#33210d]">Artisanal Menu</Link></li>
+              <li><Link href="/about" className="text-[#4e453d] transition hover:text-[#33210d]">Our Roasting Philosophy</Link></li>
+              <li><Link href="/reservations" className="text-[#4e453d] transition hover:text-[#33210d]">Table Reservations</Link></li>
+              <li><Link href="/loyalty" className="text-[#4e453d] transition hover:text-[#33210d]">Aura Club & Rewards</Link></li>
+              <li><Link href="/gift-cards" className="text-[#4e453d] transition hover:text-[#33210d]">Digital Gift Cards</Link></li>
+              <li><Link href="/gallery" className="text-[#4e453d] transition hover:text-[#33210d]">Photo & Event Gallery</Link></li>
             </ul>
           </div>
 
           {/* Operating Hours */}
           <div>
-            <h3 className="font-serif text-lg font-semibold text-white mb-4 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-amber-400" />
+            <h3 className="aura-display mb-4 flex items-center gap-2 text-lg font-semibold text-[#33210d]">
+              <Clock className="h-4 w-4 text-[#4b3621]" />
               Hours & Service
             </h3>
-            <ul className="space-y-2.5 text-sm text-stone-400">
-              <li className="flex justify-between border-b border-stone-900 pb-2">
+            <ul className="space-y-2.5 text-sm text-[#4e453d]">
+              <li className="flex justify-between border-b border-[#e8e4dd] pb-2">
                 <span>Mon — Thu:</span>
-                <span className="font-medium text-stone-200">07:00 AM – 09:00 PM</span>
+                <span className="font-medium text-[#33210d]">07:00 AM – 09:00 PM</span>
               </li>
-              <li className="flex justify-between border-b border-stone-900 pb-2">
+              <li className="flex justify-between border-b border-[#e8e4dd] pb-2">
                 <span>Fri — Sat:</span>
-                <span className="font-medium text-amber-400">07:00 AM – 11:00 PM</span>
+                <span className="font-medium text-[#4b3621]">07:00 AM – 11:00 PM</span>
               </li>
-              <li className="flex justify-between border-b border-stone-900 pb-2">
+              <li className="flex justify-between border-b border-[#e8e4dd] pb-2">
                 <span>Sunday Brunch:</span>
-                <span className="font-medium text-stone-200">08:00 AM – 08:00 PM</span>
+                <span className="font-medium text-[#33210d]">08:00 AM – 08:00 PM</span>
               </li>
-              <li className="pt-1 text-xs text-amber-500/90 flex items-center gap-1.5">
-                <Award className="w-4 h-4" />
+              <li className="flex items-center gap-1.5 pt-1 text-xs text-[#4b3621]">
+                <Award className="h-4 w-4" />
                 <span>Voted Best Specialty Roastery 2025</span>
               </li>
             </ul>
@@ -78,21 +78,21 @@ export function Footer() {
 
           {/* Contact & Location */}
           <div>
-            <h3 className="font-serif text-lg font-semibold text-white mb-4 flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-amber-400" />
+            <h3 className="aura-display mb-4 flex items-center gap-2 text-lg font-semibold text-[#33210d]">
+              <MapPin className="h-4 w-4 text-[#4b3621]" />
               Visit Us
             </h3>
-            <ul className="space-y-3 text-sm text-stone-400">
+            <ul className="space-y-3 text-sm text-[#4e453d]">
               <li className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#4b3621]" />
                 <span>482 Grand Avenue, Specialty District, Suite 100</span>
               </li>
               <li className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-amber-400 shrink-0" />
+                <Phone className="h-4 w-4 shrink-0 text-[#4b3621]" />
                 <span>+1 (555) 839-2049</span>
               </li>
               <li className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-amber-400 shrink-0" />
+                <Mail className="h-4 w-4 shrink-0 text-[#4b3621]" />
                 <span>hello@auraartisancafe.com</span>
               </li>
             </ul>
@@ -100,12 +100,12 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-stone-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-[#e8e4dd] py-8 text-xs text-[#7a7065] sm:flex-row">
           <p>© {new Date().getFullYear()} Aura Artisan Cafe & Roastery. All Rights Reserved.</p>
           <div className="flex items-center gap-6">
-            <a href="#" className="hover:text-stone-300 transition">Privacy Policy</a>
-            <a href="#" className="hover:text-stone-300 transition">Terms of Service</a>
-            <a href="#" className="hover:text-stone-300 transition">Accessibility</a>
+            <a href="#" className="transition hover:text-[#33210d]">Privacy Policy</a>
+            <a href="#" className="transition hover:text-[#33210d]">Terms of Service</a>
+            <a href="#" className="transition hover:text-[#33210d]">Accessibility</a>
           </div>
         </div>
       </div>

@@ -1,161 +1,121 @@
-'use client';
+import React from 'react';
+import { MapPin, Clock } from 'lucide-react';
+import { AuraHeader } from '@/components/aura/aura-header';
+import { AuraFooter } from '@/components/aura/aura-footer';
 
-import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle2, MessageSquare } from 'lucide-react';
+/** Location page imagery from the "Aura Cafe — Brewing Moments" design kit. */
+const LOC1_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuBRVTKBWGoaICmRLID4Q2JRe7EW6EvEnFWqdhjc9o0yTGo_Jl4cjZkH15svCHr44u4NnxW0GaIaxL45U_bYYaR7FI295tXOaO3G0ULlowOasYOmM5uoukramt9lCni5_vszLAYlhMZgPJPpOVMzBxr5jiGUB_LpJempHn9E2qNUtfX-o6MH-QVIlBLVvbv6_0jo1N4411xMBDW8ZWk8e6NFX7iJkCYkEeMsUqDdN68LrI_94Di2sRBldw';
+const LOC2_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuCvRTU60FPm01bTkOj9iHrauSZfavuvZxnman_eIe54AYS1QDqBYDdv6RryWXt4NjCdpvwnRWs9z_IiyDbGiOqli5Uwydf_KjTNkth7d4Bq1xJe4n2Inm2JIYhbMO_k0_N0V4a1xRHCnRIn5B4MAKGfkGdE2gQfIou1dxJMadpaR7bsmmF-FH-hacRa7U1pNgUohaaWChhcJlcORUnLRoTQJvu_NR8kZOMvJZf81Gv-oj_5UigAhU6nQQ';
+const LOC3_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuA7KvdAIhHuMUmp2EHbNVsSPKv5vThEeXYvP1o4PSFALUFTUcCPmYJ_0CO3_ib3b8VSOR2yCqLWNpk7nnqbAzyCuUMN42MGAglDxBB4QvbZ9XDwu_s5K-gOXuJ9fpnD3LP86qN_czneraL_tXMswbopjIh8nkJXNCM1N5GUsscQ-_FCNUdWybBr8AbNSD6lytkiFJExPrfekao_sqxLEI2lrfZh7rwlGa7POhwK5Ca096nsxE4Dg8jv5A';
+const MAP_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuDglkIy6MLe7L5q4Q8s9NpXR7S3RKwgBQKgr_oHOeM7t_mbRrVnrynF7_wFXJc2s1yxUWkmOx7LeZhdtc4KV7ozL5ik6qgXi1Hf0da4rgvKLdnrj9ASaPrZLPNwfumpkAqLQQGYCUduBEA7bVo9xuuL2631YaCCR2CBFQvFyRCCHyfyPoVlKQf8ttdifnbODOLkfr-tXSbinQItcmoT0NzEGxNLUwrVAtez-k3VQMIJ7KmrCIfKIgEBmg';
+
+const LOCATIONS = [
+  {
+    name: 'The Downtown Roastery',
+    address: '142 Craft Avenue',
+    hours: 'Mon–Fri · 7am – 9pm',
+    quote: 'Our original flagship — where the beans are roasted on-site every morning.',
+    image: LOC1_IMG,
+    flip: false,
+  },
+  {
+    name: 'The Garden Pavilion',
+    address: '88 Botanical Way',
+    hours: 'Daily · 8am – 8pm',
+    quote: 'A sun-drenched glasshouse for slow mornings and long conversations.',
+    image: LOC2_IMG,
+    flip: true,
+  },
+  {
+    name: 'The Industrial Loft',
+    address: '250 Maker Street',
+    hours: 'Mon–Sat · 7am – 10pm',
+    quote: 'Exposed brick, late-night espressos, and our seasonal tasting menu.',
+    image: LOC3_IMG,
+    flip: false,
+  },
+];
 
 export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: 'General Inquiry',
-    message: '',
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 py-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-12">
-        {/* Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-            <MessageSquare className="w-4 h-4" />
-            Get in Touch
-          </div>
-          <h1 className="font-serif text-4xl font-bold text-stone-900 dark:text-stone-100">
-            We’d Love to Hear From You
-          </h1>
-          <p className="text-stone-600 dark:text-stone-400 text-sm">
-            Whether you have questions about private event hosting, catering, or single-origin beans, our team is at your service.
-          </p>
-        </div>
+    <div className="aura-home min-h-screen bg-[#fcf9f4] text-[#1c1c19]">
+      <AuraHeader />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          {/* Info Side */}
-          <div className="p-8 rounded-3xl bg-stone-900 text-white space-y-8 shadow-xl flex flex-col justify-between">
-            <div className="space-y-6">
-              <h2 className="font-serif text-2xl font-bold text-amber-400">Aura Cafe Concierge</h2>
-              <p className="text-sm text-stone-300 leading-relaxed">
-                Visit our roastery cafe in person or reach out through direct channels below.
-              </p>
+      {/* Header — Our Sanctuaries */}
+      <section className="mx-auto w-full max-w-[1280px] px-5 py-20 text-center md:px-16 md:py-24">
+        <h1 className="aura-display text-4xl font-bold tracking-tight text-[#33210d] md:text-6xl">
+          Our Sanctuaries
+        </h1>
+        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[#4e453d]">
+          Discover your perfect corner for slow living. Three spaces, one
+          philosophy — warm coffee, honest food, and room to breathe.
+        </p>
+      </section>
 
-              <div className="space-y-4 pt-4 border-t border-stone-800">
-                <div className="flex items-center gap-3 text-sm">
-                  <MapPin className="w-5 h-5 text-amber-400 shrink-0" />
-                  <span>482 Grand Avenue, Specialty District, NY 10013</span>
+      {/* Locations + Map */}
+      <section className="mx-auto w-full max-w-[1280px] px-5 pb-24 md:px-16">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Location cards */}
+          <div className="space-y-8 lg:col-span-7">
+            {LOCATIONS.map((loc) => (
+              <div
+                key={loc.name}
+                className={`flex flex-col overflow-hidden rounded-xl bg-[#f0ede9] shadow-[0_10px_30px_-10px_rgba(75,54,33,0.08)] transition hover:shadow-[0_20px_40px_-12px_rgba(75,54,33,0.18)] md:flex-row ${loc.flip ? 'md:flex-row-reverse' : ''}`}
+              >
+                <div className="md:w-2/5">
+                  <img
+                    src={loc.image}
+                    alt={loc.name}
+                    className="h-full min-h-[220px] w-full object-cover"
+                    loading="lazy"
+                  />
                 </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <Phone className="w-5 h-5 text-amber-400 shrink-0" />
-                  <span>+1 (555) 839-2049</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <Mail className="w-5 h-5 text-amber-400 shrink-0" />
-                  <span>hello@auraartisancafe.com</span>
+                <div className="p-8 md:w-3/5">
+                  <h2 className="aura-display text-2xl font-bold tracking-tight text-[#33210d]">
+                    {loc.name}
+                  </h2>
+                  <div className="mt-3 flex items-center gap-2 text-sm text-[#4e453d]">
+                    <MapPin className="h-4 w-4 text-[#4b3621]" />
+                    {loc.address}
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-2 text-sm text-[#4e453d]">
+                    <Clock className="h-4 w-4 text-[#4b3621]" />
+                    {loc.hours}
+                  </div>
+                  <p className="mt-5 border-l-2 border-[#d2c4ba] pl-4 text-sm italic leading-relaxed text-[#675d4e]">
+                    {loc.quote}
+                  </p>
                 </div>
               </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
-              <strong className="block text-amber-400 mb-1 font-semibold">Private Event Enquiries:</strong>
-              We host evening coffee tastings, barista workshops, and private dinner receptions for up to 60 guests.
-            </div>
+            ))}
           </div>
 
-          {/* Contact Form */}
-          <div className="lg:col-span-2 p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-lg">
-            {submitted ? (
-              <div className="py-16 text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h3 className="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100">Message Sent Successfully!</h3>
-                <p className="text-sm text-stone-600 dark:text-stone-400 max-w-md mx-auto">
-                  Thank you for reaching out, {formData.name || 'friend'}. Our team will respond to your email within 24 hours.
+          {/* Sticky map */}
+          <div className="lg:col-span-5">
+            <div className="sticky top-28 h-[420px] overflow-hidden rounded-xl lg:h-[calc(100vh-140px)]">
+              <img
+                src={MAP_IMG}
+                alt="Aura Cafe locations map"
+                className="h-full w-full object-cover opacity-90 sepia"
+                loading="lazy"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-[rgba(246,243,238,0.85)] p-6 backdrop-blur-md">
+                <h3 className="aura-display text-xl font-bold text-[#33210d]">Find Your Space</h3>
+                <p className="mt-1 text-sm text-[#4e453d]">
+                  482 Grand Avenue, Specialty District, NY 10013 · +1 (555) 839-2049
                 </p>
-                <button
-                  onClick={() => setSubmitted(false)}
-                  className="bg-amber-600 text-white font-semibold text-xs px-6 py-2.5 rounded-xl shadow"
-                >
-                  Send Another Message
-                </button>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 mb-2">
-                      Your Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Jane Doe"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 mb-2">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="jane@example.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 mb-2">
-                    Subject
-                  </label>
-                  <select
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  >
-                    <option value="General Inquiry">General Inquiry</option>
-                    <option value="Table Reservation">Table Reservation / Special Request</option>
-                    <option value="Private Events">Private Event & Catering</option>
-                    <option value="Feedback">Feedback & Testimonial</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 mb-2">
-                    Your Message *
-                  </label>
-                  <textarea
-                    required
-                    rows={5}
-                    placeholder="Tell us how we can help you..."
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-amber-600/20 transition"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Send Inquiry</span>
-                </button>
-              </form>
-            )}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      <AuraFooter />
     </div>
   );
 }

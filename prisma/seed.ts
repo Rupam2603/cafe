@@ -17,6 +17,7 @@ async function main() {
       id: 'user-customer-1',
       name: 'Demo Customer',
       email: 'customer@aura.cafe',
+      phone: '+91 98765 43210',
       password: passwordHash,
       role: 'customer',
     },

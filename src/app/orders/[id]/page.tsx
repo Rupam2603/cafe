@@ -3,8 +3,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { CheckCircle2, ArrowLeft, RefreshCw, Clock, Package, Coffee, Truck, Star } from 'lucide-react';
+import { CheckCircle2, ArrowLeft, RefreshCw, Clock, Package, Coffee, Truck, Star, Bell } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
+import { joinOrderRoom } from '@/lib/socket-client';
 
 interface OrderItem {
   quantity: number;
@@ -54,12 +55,29 @@ const STATUS_PULSE: Record<string, boolean> = {
   completed: false,
 };
 
+/** Fire a browser notification the instant an order becomes ready for pickup. */
+function notifyReady(order: OrderData) {
+  if (typeof window === 'undefined' || !('Notification' in window)) return;
+  if (Notification.permission === 'granted') {
+    new Notification(`☕ ${order.orderNumber} is ready!`, {
+      body: `Your order is ready for ${order.type}. Come grab it!`,
+      icon: '/icon.svg',
+    });
+  } else if (Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+
 export default function OrderTrackerPage() {
   const params = useParams();
   const id = params.id as string;
   const [order, setOrder] = useState<OrderData | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [socketConnected, setSocketConnected] = useState(false);
+  const [notifEnabled, setNotifEnabled] = useState(
+    typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted'
+  );
 
   const fetchOrder = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -81,28 +99,62 @@ export default function OrderTrackerPage() {
     fetchOrder();
   }, [fetchOrder]);
 
-  // Auto-poll every 15 seconds for live updates
+  // --- Real-time: join this order's Socket.io room and listen for status changes ---
+  useEffect(() => {
+    const socket = joinOrderRoom(id);
+
+    const handleConnect = () => setSocketConnected(true);
+    const handleDisconnect = () => setSocketConnected(false);
+    const handleOrderUpdated = (updated: OrderData) => {
+      if (!updated || updated.id !== id) return;
+      setOrder((prev) => {
+        // Fire a browser notification the moment the order becomes ready.
+        if (updated.status === 'ready' && prev?.status !== 'ready') notifyReady(updated);
+        return updated;
+      });
+      setLastUpdated(new Date());
+    };
+
+    setSocketConnected(socket.connected);
+    socket.on('connect', handleConnect);
+    socket.on('disconnect', handleDisconnect);
+    socket.on('order:updated', handleOrderUpdated);
+
+    return () => {
+      socket.off('connect', handleConnect);
+      socket.off('disconnect', handleDisconnect);
+      socket.off('order:updated', handleOrderUpdated);
+    };
+  }, [id]);
+
+  // Polling is only a fallback when the realtime socket is unavailable.
   useEffect(() => {
     if (!order || order.status === 'completed' || order.status === 'delivered') return;
+    if (socketConnected) return;
     const interval = setInterval(() => fetchOrder(true), 15000);
     return () => clearInterval(interval);
-  }, [order, fetchOrder]);
+  }, [order, fetchOrder, socketConnected]);
+
+  const enableNotifications = () => {
+    if (!('Notification' in window)) return;
+    Notification.requestPermission().then((perm) => setNotifEnabled(perm === 'granted'));
+  };
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center">
-        <RefreshCw className="w-8 h-8 text-amber-500 animate-spin" />
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <RefreshCw className="h-8 w-8 animate-spin text-[#4b3621]" />
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4 text-center p-8">
-        <Package className="w-16 h-16 text-stone-400" />
-        <h2 className="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100">Order not found</h2>
-        <p className="text-sm text-stone-500">This order doesn't exist or may have been removed.</p>
-        <Link href="/orders" className="text-amber-600 dark:text-amber-400 font-semibold text-sm hover:underline">Back to Orders</Link>
+      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4 p-8 text-center">
+        <Package className="h-16 w-16 text-[#7a7065]" />
+        <h2 className="aura-display text-2xl font-bold text-[#33210d]">Order not found</h2>
+        <p className="text-sm text-[#4e453d]">This order doesn't exist or may have been removed.</p>
+        <Link href="/orders" className="text-sm font-semibold text-[#4b3621] hover:underline">Back to Orders</Link>
       </div>
     );
   }
@@ -113,68 +165,86 @@ export default function OrderTrackerPage() {
   const isLive = order.status !== 'completed' && order.status !== 'delivered';
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto space-y-8">
-        <Link href="/orders" className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline">
-          <ArrowLeft className="w-4 h-4" />
+    <div className="min-h-screen bg-[#fcf9f4] px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl space-y-8">
+        <Link href="/orders" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4b3621] hover:underline">
+          <ArrowLeft className="h-4 w-4" />
           <span>Back to All Orders</span>
         </Link>
 
         {/* Order Header Card */}
-        <div className="p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-lg space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 dark:border-stone-800 pb-6">
+        <div className="space-y-6 rounded-3xl border border-[#e8e4dd] bg-[#fcf9f4] p-8 shadow-lg">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#e8e4dd] pb-6 sm:flex-row sm:items-center">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              <div className="mb-1 flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#4b3621]">
                   Live Order Tracker
                 </span>
                 {isLive && (
-                  <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping inline-block" />
-                    LIVE
+                  <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-500">
+                    <span className="inline-block h-1.5 w-1.5 animate-ping rounded-full bg-emerald-500" />
+                    LIVE{socketConnected ? ' · socket' : ' · polling'}
                   </span>
                 )}
               </div>
-              <h1 className="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">
+              <h1 className="aura-display text-3xl font-bold text-[#33210d]">
                 {order.orderNumber}
               </h1>
-              <p className="text-xs text-stone-500 mt-1">Customer: {order.customerName}</p>
+              <p className="mt-1 text-xs text-[#4e453d]">Customer: {order.customerName}</p>
             </div>
 
-            <div className="text-right space-y-1">
-              <button
-                onClick={() => fetchOrder()}
-                className="inline-flex items-center gap-2 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold px-4 py-2 rounded-xl transition"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Refresh</span>
-              </button>
-              <p className="text-[10px] text-stone-400 mt-1">
-                Updated {lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+            <div className="space-y-1 text-right">
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  onClick={enableNotifications}
+                  disabled={notifEnabled}
+                  title={notifEnabled ? 'Notifications enabled' : 'Enable order-ready notification'}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#f0ede9] px-4 py-2 text-xs font-semibold text-[#4b3621] transition hover:bg-[#e5e2dd] disabled:opacity-60"
+                >
+                  <Bell className={`h-3.5 w-3.5 ${notifEnabled ? 'text-[#4b3621]' : 'text-[#7a7065]'}`} />
+                  <span>{notifEnabled ? 'Alerts on' : 'Enable alerts'}</span>
+                </button>
+                <button
+                  onClick={() => fetchOrder()}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#f0ede9] px-4 py-2 text-xs font-semibold text-[#4b3621] transition hover:bg-[#e5e2dd]"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Refresh</span>
+                </button>
+              </div>
+              <p className="mt-1 text-[10px] text-[#7a7065]">
+                {socketConnected ? (
+                  <span className="inline-flex items-center gap-1 text-emerald-500">
+                    <span className="inline-block h-1.5 w-1.5 animate-ping rounded-full bg-emerald-500" />
+                    Live via WebSocket
+                  </span>
+                ) : (
+                  <span>Polling · Updated {lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
+                )}
               </p>
             </div>
           </div>
 
           {/* Status Banner */}
-          <div className={`rounded-2xl px-5 py-4 flex items-center justify-between ${
+          <div className={`flex items-center justify-between rounded-2xl px-5 py-4 ${
             order.status === 'completed' || order.status === 'delivered'
-              ? 'bg-emerald-500/10 border border-emerald-500/30'
+              ? 'border border-emerald-500/30 bg-emerald-500/10'
               : order.status === 'ready'
-              ? 'bg-blue-500/10 border border-blue-500/30'
-              : 'bg-amber-500/10 border border-amber-500/30'
+              ? 'border border-blue-500/30 bg-blue-500/10'
+              : 'border border-[#4b3621]/30 bg-[#efe0cd]'
           }`}>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-stone-500">Current Status</p>
-              <p className={`font-serif text-lg font-bold capitalize mt-0.5 ${
-                order.status === 'completed' || order.status === 'delivered' ? 'text-emerald-600 dark:text-emerald-400' :
-                order.status === 'ready' ? 'text-blue-600 dark:text-blue-400' : 'text-amber-600 dark:text-amber-400'
+              <p className="text-xs font-bold uppercase tracking-wider text-[#4e453d]">Current Status</p>
+              <p className={`aura-display mt-0.5 text-lg font-bold capitalize ${
+                order.status === 'completed' || order.status === 'delivered' ? 'text-emerald-600' :
+                order.status === 'ready' ? 'text-blue-600' : 'text-[#4b3621]'
               }`}>
                 {order.status}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">Est. Time</p>
-              <p className="font-mono font-bold text-stone-900 dark:text-stone-100 text-base mt-0.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#4e453d]">Est. Time</p>
+              <p className="mt-0.5 font-mono text-base font-bold text-[#33210d]">
                 {ESTIMATED_TIMES[order.status] || '—'}
               </p>
             </div>
@@ -184,30 +254,30 @@ export default function OrderTrackerPage() {
           <div className="py-4">
             {/* Progress Bar */}
             <div className="relative">
-              <div className="absolute top-5 left-5 right-5 h-1 bg-stone-100 dark:bg-stone-800 rounded-full z-0" />
+              <div className="absolute left-5 right-5 top-5 z-0 h-1 rounded-full bg-[#e5e2dd]" />
               <div
-                className="absolute top-5 left-5 h-1 bg-gradient-to-r from-amber-500 to-amber-300 rounded-full z-0 transition-all duration-700"
+                className="absolute left-5 top-5 z-0 h-1 rounded-full bg-[#4b3621] transition-all duration-700"
                 style={{ width: `calc(${(activeStep / (steps.length - 1)) * 100}% - ${activeStep === 0 ? 0 : 0}px)`, right: 'auto' }}
               />
-              <div className="relative flex justify-between z-10">
+              <div className="relative z-10 flex justify-between">
                 {steps.map((step, idx) => {
                   const isPassed = idx <= activeStep;
                   const isCurrent = idx === activeStep;
                   const Icon = step.icon;
                   return (
                     <div key={step.key} className="flex flex-col items-center gap-2">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-500 ${
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold transition-all duration-500 ${
                         isPassed
-                          ? 'bg-amber-500 text-stone-950 shadow-lg ring-4 ring-amber-500/20'
-                          : 'bg-white dark:bg-stone-900 border-2 border-stone-200 dark:border-stone-800 text-stone-400'
+                          ? 'bg-[#4b3621] text-[#efe0cd] shadow-lg ring-4 ring-[#4b3621]/20'
+                          : 'border-2 border-[#d2c4ba] bg-[#fcf9f4] text-[#7a7065]'
                       } ${isCurrent && STATUS_PULSE[step.key] ? 'animate-pulse' : ''}`}>
-                        {isPassed ? <Icon className="w-4 h-4" /> : idx + 1}
+                        {isPassed ? <Icon className="h-4 w-4" /> : idx + 1}
                       </div>
-                      <div className="text-center max-w-20">
-                        <p className={`text-[11px] font-bold leading-tight ${isCurrent ? 'text-amber-600 dark:text-amber-400' : isPassed ? 'text-stone-700 dark:text-stone-300' : 'text-stone-400'}`}>
+                      <div className="max-w-20 text-center">
+                        <p className={`text-[11px] font-bold leading-tight ${isCurrent ? 'text-[#4b3621]' : isPassed ? 'text-[#33210d]' : 'text-[#7a7065]'}`}>
                           {step.title}
                         </p>
-                        <p className="text-[10px] text-stone-400 hidden sm:block mt-0.5 leading-tight">{step.desc}</p>
+                        <p className="mt-0.5 hidden text-[10px] leading-tight text-[#7a7065] sm:block">{step.desc}</p>
                       </div>
                     </div>
                   );
@@ -217,35 +287,35 @@ export default function OrderTrackerPage() {
           </div>
 
           {/* Order Details */}
-          <div className="flex gap-6 text-xs text-stone-500 pt-2">
-            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {order.type?.toUpperCase()}</span>
+          <div className="flex gap-6 pt-2 text-xs text-[#4e453d]">
+            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {order.type?.toUpperCase()}</span>
             {order.paymentMethod && <span className="capitalize">{order.paymentMethod.replace('_', ' ')}</span>}
             {order.paymentStatus && (
-              <span className={`capitalize font-semibold ${order.paymentStatus === 'paid' ? 'text-emerald-500' : 'text-amber-500'}`}>
+              <span className={`font-semibold capitalize ${order.paymentStatus === 'paid' ? 'text-emerald-500' : 'text-[#4b3621]'}`}>
                 {order.paymentStatus}
               </span>
             )}
           </div>
 
           {/* Item Receipt */}
-          <div className="pt-6 border-t border-stone-100 dark:border-stone-800 space-y-3">
-            <h3 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Order Items</h3>
+          <div className="space-y-3 border-t border-[#e8e4dd] pt-6">
+            <h3 className="aura-display text-lg font-bold text-[#33210d]">Order Items</h3>
             <div className="space-y-2">
               {order.items?.map((item: OrderItem, idx: number) => (
-                <div key={idx} className="flex justify-between items-center text-sm py-2 border-b border-stone-100 dark:border-stone-800/60 last:border-0">
-                  <span className="text-stone-800 dark:text-stone-200 font-medium">
+                <div key={idx} className="flex items-center justify-between border-b border-[#e8e4dd] py-2 text-sm last:border-0">
+                  <span className="font-medium text-[#33210d]">
                     {item.quantity}x {item.menuItem?.name || item.name || 'Artisan Item'}
                   </span>
-                  <span className="font-bold text-amber-600 dark:text-amber-400">
+                  <span className="font-bold text-[#4b3621]">
                     {formatPrice(item.unitPrice * item.quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="flex justify-between text-base font-bold text-stone-900 dark:text-stone-100 pt-3">
+            <div className="flex justify-between pt-3 text-base font-bold text-[#33210d]">
               <span>Total Paid</span>
-              <span className="text-amber-600 dark:text-amber-400">{formatPrice(order.totalAmount)}</span>
+              <span className="text-[#4b3621]">{formatPrice(order.totalAmount)}</span>
             </div>
           </div>
         </div>

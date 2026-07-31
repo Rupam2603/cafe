@@ -122,10 +122,10 @@ function CheckoutSuccessContent() {
 
   const getPaymentIcon = (method: string) => {
     switch (method) {
-      case 'card': return <CreditCard className="w-6 h-6 text-amber-500" />;
-      case 'upi': return <Smartphone className="w-6 h-6 text-violet-500" />;
-      case 'cash_on_delivery': return <Banknote className="w-6 h-6 text-emerald-500" />;
-      default: return <CreditCard className="w-6 h-6 text-stone-500" />;
+      case 'card': return <CreditCard className="h-6 w-6 text-[#efe0cd]" />;
+      case 'upi': return <Smartphone className="h-6 w-6 text-violet-200" />;
+      case 'cash_on_delivery': return <Banknote className="h-6 w-6 text-emerald-200" />;
+      default: return <CreditCard className="h-6 w-6 text-[#efe0cd]" />;
     }
   };
 
@@ -140,13 +140,13 @@ function CheckoutSuccessContent() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex items-center justify-center px-4">
-        <div className="text-center space-y-6 max-w-md">
-          <Loader2 className="w-16 h-16 text-amber-500 animate-spin mx-auto" />
-          <h2 className="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100">
+      <div className="flex min-h-screen items-center justify-center bg-[#fcf9f4] px-4">
+        <div className="max-w-md space-y-6 text-center">
+          <Loader2 className="mx-auto h-16 w-16 animate-spin text-[#4b3621]" />
+          <h2 className="aura-display text-2xl font-bold text-[#33210d]">
             Verifying Payment...
           </h2>
-          <p className="text-stone-500 dark:text-stone-400">
+          <p className="text-[#4e453d]">
             Please wait while we confirm your payment.
           </p>
         </div>
@@ -156,16 +156,16 @@ function CheckoutSuccessContent() {
 
   if (status === 'pending') {
     return (
-      <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex items-center justify-center px-4">
-        <div className="text-center space-y-6 max-w-md">
-          <div className="w-16 h-16 rounded-full border-4 border-violet-200 dark:border-violet-800 border-t-violet-500 animate-spin mx-auto" />
-          <h2 className="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100">
+      <div className="flex min-h-screen items-center justify-center bg-[#fcf9f4] px-4">
+        <div className="max-w-md space-y-6 text-center">
+          <div className="mx-auto h-16 w-16 animate-spin rounded-full border-4 border-violet-200 border-t-violet-500 dark:border-violet-800" />
+          <h2 className="aura-display text-2xl font-bold text-[#33210d]">
             Payment in Progress
           </h2>
-          <p className="text-stone-500 dark:text-stone-400">
+          <p className="text-[#4e453d]">
             Complete the payment in your UPI app or payment window.
           </p>
-          <p className="text-sm text-stone-400">
+          <p className="text-sm text-[#7a7065]">
             This page will update automatically once payment is complete.
           </p>
         </div>
@@ -175,27 +175,27 @@ function CheckoutSuccessContent() {
 
   if (status === 'failed') {
     return (
-      <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex items-center justify-center px-4 py-16">
-        <div className="text-center space-y-6 max-w-md">
-          <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto">
-            <AlertCircle className="w-8 h-8 text-red-500" />
+      <div className="flex min-h-screen items-center justify-center bg-[#fcf9f4] px-4 py-16">
+        <div className="max-w-md space-y-6 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+            <AlertCircle className="h-8 w-8 text-red-500" />
           </div>
-          <h2 className="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100">
+          <h2 className="aura-display text-2xl font-bold text-[#33210d]">
             Payment Verification Failed
           </h2>
-          <p className="text-stone-500 dark:text-stone-400">
+          <p className="text-[#4e453d]">
             We couldn't verify your payment. Your order may still be processing.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <div className="flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               href="/orders"
-              className="bg-amber-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-amber-700 transition"
+              className="rounded-xl bg-[#4b3621] px-6 py-3 font-bold text-[#efe0cd] transition hover:bg-[#33210d]"
             >
               Check My Orders
             </Link>
             <Link
               href="/checkout"
-              className="bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-bold py-3 px-6 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-700 transition"
+              className="rounded-xl bg-[#f0ede9] px-6 py-3 font-bold text-[#33210d] transition hover:bg-[#e5e2dd]"
             >
               Try Again
             </Link>
@@ -207,69 +207,69 @@ function CheckoutSuccessContent() {
 
   // Success state
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 py-16 px-4">
-      <div className="max-w-2xl mx-auto space-y-8">
+    <div className="min-h-screen bg-[#fcf9f4] px-4 py-16">
+      <div className="mx-auto max-w-2xl space-y-8">
         {/* Success Header */}
-        <div className="text-center space-y-4">
-          <div className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-10 h-10 text-emerald-500" />
+        <div className="space-y-4 text-center">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30">
+            <CheckCircle2 className="h-10 w-10 text-emerald-500" />
           </div>
-          <h1 className="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">
+          <h1 className="aura-display text-3xl font-bold text-[#33210d]">
             Order Confirmed!
           </h1>
-          <p className="text-stone-500 dark:text-stone-400">
+          <p className="text-[#4e453d]">
             Your order has been placed successfully.
           </p>
         </div>
 
         {/* Order Details Card */}
-        <div className="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 overflow-hidden shadow-lg">
+        <div className="overflow-hidden rounded-3xl border border-[#e8e4dd] bg-[#fcf9f4] shadow-lg">
           {/* Order Header */}
-          <div className="bg-gradient-to-r from-amber-600 to-amber-500 px-6 py-4">
+          <div className="bg-[#4b3621] px-6 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20">
                   {getPaymentIcon(paymentMethod)}
                 </div>
                 <div>
-                  <p className="text-white font-bold text-lg">Order #{orderData?.orderNumber || 'AURA-XXXX'}</p>
-                  <p className="text-amber-100 text-sm">{getPaymentLabel(paymentMethod)}</p>
+                  <p className="text-lg font-bold text-white">Order #{orderData?.orderNumber || 'AURA-XXXX'}</p>
+                  <p className="text-sm text-[#efe0cd]">{getPaymentLabel(paymentMethod)}</p>
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-100 text-xs font-bold">
+              <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-100">
                 {orderData?.status || 'Confirmed'}
               </span>
             </div>
           </div>
 
           {/* Order Details */}
-          <div className="p-6 space-y-4">
+          <div className="space-y-4 p-6">
             {/* Customer Info */}
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-stone-400 text-xs uppercase">Customer</p>
-                <p className="font-medium text-stone-900 dark:text-stone-100">{orderData?.customerName || 'Customer'}</p>
+                <p className="text-xs uppercase text-[#7a7065]">Customer</p>
+                <p className="font-medium text-[#33210d]">{orderData?.customerName || 'Customer'}</p>
               </div>
               <div>
-                <p className="text-stone-400 text-xs uppercase">Contact</p>
-                <p className="font-medium text-stone-900 dark:text-stone-100">{orderData?.phone || orderData?.email || 'N/A'}</p>
+                <p className="text-xs uppercase text-[#7a7065]">Contact</p>
+                <p className="font-medium text-[#33210d]">{orderData?.phone || orderData?.email || 'N/A'}</p>
               </div>
               <div>
-                <p className="text-stone-400 text-xs uppercase">Order Type</p>
-                <p className="font-medium text-stone-900 dark:text-stone-100 flex items-center gap-1">
+                <p className="text-xs uppercase text-[#7a7065]">Order Type</p>
+                <p className="flex items-center gap-1 font-medium text-[#33210d]">
                   {orderData?.type === 'delivery' ? (
                     <>
-                      <Truck className="w-3.5 h-3.5" />
+                      <Truck className="h-3.5 w-3.5" />
                       Delivery
                     </>
                   ) : orderData?.type === 'dine-in' ? (
                     <>
-                      <Store className="w-3.5 h-3.5" />
+                      <Store className="h-3.5 w-3.5" />
                       Dine-in
                     </>
                   ) : (
                     <>
-                      <Home className="w-3.5 h-3.5" />
+                      <Home className="h-3.5 w-3.5" />
                       Pickup
                     </>
                   )}
@@ -277,26 +277,26 @@ function CheckoutSuccessContent() {
               </div>
               {orderData?.type === 'delivery' && orderData?.address && (
                 <div className="col-span-2">
-                  <p className="text-stone-400 text-xs uppercase">Delivery Address</p>
-                  <p className="font-medium text-stone-900 dark:text-stone-100">{orderData.address}</p>
+                  <p className="text-xs uppercase text-[#7a7065]">Delivery Address</p>
+                  <p className="font-medium text-[#33210d]">{orderData.address}</p>
                 </div>
               )}
             </div>
 
             {/* Items */}
             {orderData?.items && orderData.items.length > 0 && (
-              <div className="border-t border-stone-200 dark:border-stone-800 pt-4 space-y-3">
-                <h3 className="font-semibold text-stone-900 dark:text-stone-100">Items</h3>
+              <div className="space-y-3 border-t border-[#e8e4dd] pt-4">
+                <h3 className="font-semibold text-[#33210d]">Items</h3>
                 <div className="space-y-2">
                   {orderData.items.map((item: any, index: number) => (
                     <div key={index} className="flex items-center justify-between text-sm">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 font-bold flex items-center justify-center">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#efe0cd] font-bold text-[#4b3621]">
                           {item.quantity}
                         </span>
-                        <span className="text-stone-900 dark:text-stone-100">{item.menuItem?.name || item.name}</span>
+                        <span className="text-[#33210d]">{item.menuItem?.name || item.name}</span>
                       </div>
-                      <span className="font-medium text-stone-900 dark:text-stone-100">
+                      <span className="font-medium text-[#33210d]">
                         {formatPrice((item.unitPrice || item.price) * item.quantity)}
                       </span>
                     </div>
@@ -306,32 +306,32 @@ function CheckoutSuccessContent() {
             )}
 
             {/* Price Breakdown */}
-            <div className="border-t border-stone-200 dark:border-stone-800 pt-4 space-y-2 text-sm">
-              <div className="flex justify-between text-stone-600 dark:text-stone-400">
+            <div className="space-y-2 border-t border-[#e8e4dd] pt-4 text-sm">
+              <div className="flex justify-between text-[#4e453d]">
                 <span>Subtotal</span>
                 <span>{formatPrice(orderData?.totalAmount - (orderData?.taxAmount || 0) - (orderData?.tipAmount || 0) - (orderData?.deliveryFee || 0))}</span>
               </div>
               {orderData?.taxAmount && (
-                <div className="flex justify-between text-stone-600 dark:text-stone-400">
+                <div className="flex justify-between text-[#4e453d]">
                   <span>Tax</span>
                   <span>{formatPrice(orderData.taxAmount)}</span>
                 </div>
               )}
               {orderData?.deliveryFee && (
-                <div className="flex justify-between text-stone-600 dark:text-stone-400">
+                <div className="flex justify-between text-[#4e453d]">
                   <span>Delivery Fee</span>
                   <span>{formatPrice(orderData.deliveryFee)}</span>
                 </div>
               )}
               {orderData?.tipAmount && (
-                <div className="flex justify-between text-stone-600 dark:text-stone-400">
+                <div className="flex justify-between text-[#4e453d]">
                   <span>Tip</span>
                   <span>{formatPrice(orderData.tipAmount)}</span>
                 </div>
               )}
-              <div className="flex justify-between font-bold text-lg text-stone-900 dark:text-stone-100 pt-2 border-t border-stone-200 dark:border-stone-800">
+              <div className="flex justify-between border-t border-[#e8e4dd] pt-2 text-lg font-bold text-[#33210d]">
                 <span>Total</span>
-                <span className="text-amber-600 dark:text-amber-400">{formatPrice(orderData?.totalAmount || 0)}</span>
+                <span className="text-[#4b3621]">{formatPrice(orderData?.totalAmount || 0)}</span>
               </div>
             </div>
 
@@ -356,14 +356,14 @@ function CheckoutSuccessContent() {
         <div className="space-y-3">
           <Link
             href={`/orders/${orderData?.id || orderData?.orderNumber}`}
-            className="block w-full bg-amber-600 text-white font-bold py-4 rounded-xl text-center hover:bg-amber-700 transition flex items-center justify-center gap-2"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#4b3621] py-4 text-center font-bold text-[#efe0cd] transition hover:bg-[#33210d]"
           >
-            <ArrowRight className="w-5 h-5" />
+            <ArrowRight className="h-5 w-5" />
             View Order Details
           </Link>
           <Link
             href="/menu"
-            className="block w-full bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-bold py-4 rounded-xl text-center hover:bg-stone-200 dark:hover:bg-stone-700 transition"
+            className="block w-full rounded-xl bg-[#f0ede9] py-4 text-center font-bold text-[#33210d] transition hover:bg-[#e5e2dd]"
           >
             Continue Shopping
           </Link>
@@ -371,9 +371,9 @@ function CheckoutSuccessContent() {
 
         {/* Estimated Time */}
         {orderData?.type === 'delivery' && (
-          <div className="text-center p-4 rounded-2xl bg-stone-100 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-700">
-            <p className="text-sm text-stone-600 dark:text-stone-400">
-              Estimated delivery time: <span className="font-bold text-stone-900 dark:text-stone-100">25-35 minutes</span>
+          <div className="rounded-2xl border border-[#e8e4dd] bg-[#f0ede9] p-4 text-center">
+            <p className="text-sm text-[#4e453d]">
+              Estimated delivery time: <span className="font-bold text-[#33210d]">25-35 minutes</span>
             </p>
           </div>
         )}
@@ -386,8 +386,8 @@ export default function CheckoutSuccessPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex items-center justify-center">
-          <Loader2 className="w-12 h-12 text-amber-500 animate-spin" />
+        <div className="flex min-h-screen items-center justify-center bg-[#fcf9f4]">
+          <Loader2 className="h-12 w-12 animate-spin text-[#4b3621]" />
         </div>
       }
     >
