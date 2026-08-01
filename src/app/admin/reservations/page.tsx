@@ -2,10 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { Calendar, Users, RefreshCw } from 'lucide-react';
-import { INITIAL_RESERVATIONS } from '@/lib/seed-data';
 
 export default function AdminReservationsPage() {
-  const [reservations, setReservations] = useState<any[]>(INITIAL_RESERVATIONS);
+  const [reservations, setReservations] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
   const fetchReservations = async () => {

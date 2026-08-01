@@ -22,14 +22,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
-        role: { label: 'Role', type: 'text' },
       },
       authorize: async (credentials) => {
         const parsedCredentials = z
           .object({
             email: z.string().email(),
             password: z.string().min(6),
-            role: z.enum(['customer', 'admin', 'staff']),
           })
           .safeParse(credentials);
 
@@ -37,7 +35,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const { email, password, role } = parsedCredentials.data;
+        const { email, password } = parsedCredentials.data;
 
         const user = await prisma.user.findUnique({
           where: { email },
@@ -53,11 +51,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        // Check role matches
-        if (user.role !== role) {
-          return null;
-        }
-
+        // Role always comes from the database record, never from the client.
         return {
           id: user.id,
           email: user.email,

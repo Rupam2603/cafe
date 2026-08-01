@@ -1,13 +1,22 @@
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
 
-if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-  console.warn('Razorpay credentials not configured');
+/**
+ * Razorpay credentials are required. If they are missing the SDK is created
+ * with empty values and every operation throws a clear error — we never
+ * silently fall back to dummy keys in production.
+ */
+function getCredentials(): { keyId: string; keySecret: string } {
+  const keyId = process.env.RAZORPAY_KEY_ID || '';
+  const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
+  return { keyId, keySecret };
 }
 
+const creds = getCredentials();
+
 export const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID || 'rzp_test_dummy',
-  key_secret: process.env.RAZORPAY_KEY_SECRET || 'dummy_secret',
+  key_id: creds.keyId,
+  key_secret: creds.keySecret,
 });
 
 export interface RazorpayOrderOptions {
@@ -30,6 +39,9 @@ export interface RazorpayPaymentVerification {
  */
 export async function createRazorpayOrder(options: RazorpayOrderOptions) {
   try {
+    if (!creds.keyId || !creds.keySecret) {
+      throw new Error('Razorpay is not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.');
+    }
     const order = await razorpay.orders.create({
       amount: options.amount,
       currency: options.currency.toUpperCase(),

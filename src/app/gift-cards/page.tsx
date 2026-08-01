@@ -80,14 +80,14 @@ export default function GiftCardsPage() {
       const orderData = await orderRes.json();
 
       if (!orderData.razorpayOrderId) {
-        // If Razorpay order creation fails (e.g. test keys), proceed as demo
-        await createGiftCard('DEMO_PAYMENT');
+        setError(orderData.error || 'Payment gateway failed to initialize. Please try again.');
+        setLoading(false);
         return;
       }
 
       const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: selectedAmount * 100,
+        key: orderData.key,
+        amount: orderData.amount,
         currency: 'INR',
         name: 'Aura Artisan Cafe',
         description: `Gift Card — ${formatPrice(selectedAmount)}`,
@@ -98,7 +98,7 @@ export default function GiftCardsPage() {
         },
         theme: { color: '#4b3621' },
         handler: async (response: any) => {
-          await createGiftCard(response.razorpay_payment_id);
+          await createGiftCard(response.razorpay_payment_id, response.razorpay_order_id, response.razorpay_signature);
         },
         modal: {
           ondismiss: () => {
@@ -115,7 +115,7 @@ export default function GiftCardsPage() {
     }
   };
 
-  const createGiftCard = async (paymentId: string) => {
+  const createGiftCard = async (paymentId: string, orderId: string, signature: string) => {
     try {
       const res = await fetch('/api/gift-cards', {
         method: 'POST',
@@ -126,6 +126,8 @@ export default function GiftCardsPage() {
           senderName: sender || session?.user?.name || 'A friend',
           message,
           paymentId,
+          orderId,
+          signature,
         }),
       });
 
@@ -134,14 +136,11 @@ export default function GiftCardsPage() {
       if (data.success) {
         setGeneratedCode(data.giftCard.code);
       } else {
-        // Fallback: generate a client-side code if API fails
-        const fallbackCode = `AURA-GIFT-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-        setGeneratedCode(fallbackCode);
+        setError(data.error || 'Could not create the gift card. Please contact support.');
+        setLoading(false);
       }
     } catch {
-      const fallbackCode = `AURA-GIFT-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-      setGeneratedCode(fallbackCode);
-    } finally {
+      setError('Could not create the gift card. Please try again or contact support.');
       setLoading(false);
     }
   };

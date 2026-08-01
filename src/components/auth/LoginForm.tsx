@@ -4,26 +4,19 @@ import React, { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Eye, EyeOff, Lock, Mail, User, Shield, Coffee } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { AuraFooter } from '@/components/aura/aura-footer';
-
-type Role = 'admin' | 'staff' | 'customer';
 
 /** Warm cafe interior backdrop (shared by the login + register design). */
 const CAFE_BG =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuD1D_P1LyjoGqbclZGYEllqKtibNbPDmHZuYre43Yy7n4kWzHiXaPHcBWqYBUeVLHn9PA9CPMDi1W-Ll70HJ3DwT00PMZlcB9AvxctdHXONQxPzRb0XLM-3UFBDDD-_vaQI_LCGwV_adFa66QJYUQppuE6QB26a7lNwxIqmfEiX7YiKXYHVSyfELw5OU3eAm7Izp67DZ5-WipN2iS7uoaJrztZvF4134va8Vd7fmleMItAKeNefUk7j_g';
 
-interface LoginFormProps {
-  defaultRole?: Role;
-}
-
-export default function LoginForm({ defaultRole = 'admin' }: LoginFormProps) {
+export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/';
   const error = searchParams.get('error');
 
-  const [role, setRole] = useState<Role>(defaultRole);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -47,7 +40,6 @@ export default function LoginForm({ defaultRole = 'admin' }: LoginFormProps) {
       const result = await signIn('credentials', {
         email,
         password,
-        role,
         redirect: false,
       });
 
@@ -62,24 +54,6 @@ export default function LoginForm({ defaultRole = 'admin' }: LoginFormProps) {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const roleLabels: Record<Role, { label: string; icon: React.ReactNode; description: string }> = {
-    customer: {
-      label: 'Customer',
-      icon: <Coffee className="w-5 h-5" />,
-      description: 'Order online, earn Aura Points, track orders',
-    },
-    admin: {
-      label: 'Admin',
-      icon: <Shield className="w-5 h-5" />,
-      description: 'Manage menu, orders, inventory, staff',
-    },
-    staff: {
-      label: 'Staff',
-      icon: <User className="w-5 h-5" />,
-      description: 'Process orders, manage reservations',
-    },
   };
 
   return (
@@ -117,25 +91,6 @@ export default function LoginForm({ defaultRole = 'admin' }: LoginFormProps) {
               <p className="mt-1 text-sm text-[#4e453d]">
                 Sign in to your account
               </p>
-            </div>
-
-            {/* Role tabs */}
-            <div className="mb-6 grid grid-cols-3 gap-1.5 rounded-lg bg-[#f6f3ee] p-1.5">
-              {(['customer', 'admin', 'staff'] as Role[]).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => setRole(r)}
-                  className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.05em] transition-all ${
-                    role === r
-                      ? 'bg-[#4b3621] text-[#efe0cd] shadow-sm'
-                      : 'text-[#4e453d] hover:text-[#33210d]'
-                  }`}
-                >
-                  {roleLabels[r].icon}
-                  <span>{roleLabels[r].label}</span>
-                </button>
-              ))}
             </div>
 
             {(error || formError) && (
@@ -202,12 +157,6 @@ export default function LoginForm({ defaultRole = 'admin' }: LoginFormProps) {
                   <input type="checkbox" className="h-4 w-4 rounded border-[#d2c4ba] accent-[#4b3621]" />
                   <span className="text-sm text-[#4e453d]">Remember me</span>
                 </label>
-                <Link
-                  href="/forgot-password"
-                  className="text-sm font-medium text-[#4b3621] hover:underline"
-                >
-                  Forgot?
-                </Link>
               </div>
 
               <button
@@ -248,16 +197,6 @@ export default function LoginForm({ defaultRole = 'admin' }: LoginFormProps) {
                   Create an account
                 </Link>
               </p>
-            </div>
-          </div>
-
-          {/* Demo Credentials */}
-          <div className="mt-6 rounded-xl border border-[rgba(252,249,244,0.6)] bg-[rgba(246,243,238,0.85)] p-4 text-sm text-[#4e453d] backdrop-blur-[8px]">
-            <p className="mb-2 font-semibold text-[#33210d]">Demo Credentials:</p>
-            <div className="space-y-1 font-mono text-xs">
-              <p><strong>Admin:</strong> admin@aura.cafe / password123</p>
-              <p><strong>Staff:</strong> staff@aura.cafe / password123</p>
-              <p><strong>Customer:</strong> customer@aura.cafe / password123</p>
             </div>
           </div>
         </div>

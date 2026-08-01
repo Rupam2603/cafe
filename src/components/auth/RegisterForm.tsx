@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Eye, EyeOff, Lock, Mail, User, CheckCircle2, Coffee, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail, User, CheckCircle2, ChevronDown } from 'lucide-react';
 import { AuraFooter } from '@/components/aura/aura-footer';
 
 interface RegisterFormProps {
@@ -16,7 +16,6 @@ const CAFE_BG =
 
 export default function RegisterForm({ defaultRole = 'customer' }: RegisterFormProps) {
   const router = useRouter();
-  const [role, setRole] = useState<'admin' | 'staff' | 'customer'>(defaultRole);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -56,7 +55,7 @@ export default function RegisterForm({ defaultRole = 'customer' }: RegisterFormP
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, role }),
+        body: JSON.stringify({ name, email, password }),
       });
 
       const data = await response.json();
@@ -75,24 +74,6 @@ export default function RegisterForm({ defaultRole = 'customer' }: RegisterFormP
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const roleLabels: Record<'admin' | 'staff' | 'customer', { label: string; icon: React.ReactNode; description: string }> = {
-    customer: {
-      label: 'Customer',
-      icon: <Coffee className="w-5 h-5" />,
-      description: 'Order online, earn Aura Points, track orders',
-    },
-    admin: {
-      label: 'Admin',
-      icon: <CheckCircle2 className="w-5 h-5" />,
-      description: 'Manage menu, orders, inventory, staff',
-    },
-    staff: {
-      label: 'Staff',
-      icon: <User className="w-5 h-5" />,
-      description: 'Process orders, manage reservations',
-    },
   };
 
   if (success) {
@@ -149,25 +130,6 @@ export default function RegisterForm({ defaultRole = 'customer' }: RegisterFormP
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-5 py-16">
         <div className="w-full max-w-md">
-          {/* Role Selector */}
-        <div className="mb-6 grid grid-cols-3 gap-1.5 rounded-lg bg-[#f6f3ee] p-1.5">
-          {(['customer', 'admin', 'staff'] as const).map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRole(r)}
-              className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.05em] transition-all ${
-                role === r
-                  ? 'bg-[#4b3621] text-[#efe0cd] shadow-sm'
-                  : 'text-[#4e453d] hover:text-[#33210d]'
-              }`}
-            >
-              {roleLabels[r].icon}
-              <span>{roleLabels[r].label}</span>
-            </button>
-          ))}
-        </div>
-
         {/* Register Card */}
         <div className="rounded-xl border border-[rgba(252,249,244,0.5)] bg-[rgba(252,249,244,0.9)] p-8 shadow-[0_20px_60px_rgba(75,54,33,0.28)] backdrop-blur-[12px]">
           <div className="text-center mb-8">

@@ -190,12 +190,14 @@ export default function KitchenDisplayPage() {
       socket.off('order:updated', handleUpdated);
     };
   }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- playChime is intentionally captured once
 
   // Polling fallback when the socket is unavailable.
   useEffect(() => {
     if (socketConnected) return;
     const interval = setInterval(() => fetchOrders(true), 20000);
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchOrders is a stable ref
   }, [socketConnected]);
 
   // Fullscreen toggle for a true kitchen-display monitor.

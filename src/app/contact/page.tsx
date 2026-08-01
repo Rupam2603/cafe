@@ -1,7 +1,17 @@
-import React from 'react';
-import { MapPin, Clock } from 'lucide-react';
+'use client';
+
+import React, { useState } from 'react';
+import { MapPin, Clock, Locate } from 'lucide-react';
 import { AuraHeader } from '@/components/aura/aura-header';
 import { AuraFooter } from '@/components/aura/aura-footer';
+import { getCurrentLocation } from '@/lib/location';
+import {
+  CAFE_FULL_ADDRESS,
+  CAFE_LOCALITY_SHORT,
+  CAFE_PHONE,
+  googleMapsEmbedUrl,
+  googleMapsDirectionUrl,
+} from '@/lib/cafe-constants';
 
 /** Location page imagery from the "Aura Cafe — Brewing Moments" design kit. */
 const LOC1_IMG =
@@ -10,13 +20,11 @@ const LOC2_IMG =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuCvRTU60FPm01bTkOj9iHrauSZfavuvZxnman_eIe54AYS1QDqBYDdv6RryWXt4NjCdpvwnRWs9z_IiyDbGiOqli5Uwydf_KjTNkth7d4Bq1xJe4n2Inm2JIYhbMO_k0_N0V4a1xRHCnRIn5B4MAKGfkGdE2gQfIou1dxJMadpaR7bsmmF-FH-hacRa7U1pNgUohaaWChhcJlcORUnLRoTQJvu_NR8kZOMvJZf81Gv-oj_5UigAhU6nQQ';
 const LOC3_IMG =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuA7KvdAIhHuMUmp2EHbNVsSPKv5vThEeXYvP1o4PSFALUFTUcCPmYJ_0CO3_ib3b8VSOR2yCqLWNpk7nnqbAzyCuUMN42MGAglDxBB4QvbZ9XDwu_s5K-gOXuJ9fpnD3LP86qN_czneraL_tXMswbopjIh8nkJXNCM1N5GUsscQ-_FCNUdWybBr8AbNSD6lytkiFJExPrfekao_sqxLEI2lrfZh7rwlGa7POhwK5Ca096nsxE4Dg8jv5A';
-const MAP_IMG =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuDglkIy6MLe7L5q4Q8s9NpXR7S3RKwgBQKgr_oHOeM7t_mbRrVnrynF7_wFXJc2s1yxUWkmOx7LeZhdtc4KV7ozL5ik6qgXi1Hf0da4rgvKLdnrj9ASaPrZLPNwfumpkAqLQQGYCUduBEA7bVo9xuuL2631YaCCR2CBFQvFyRCCHyfyPoVlKQf8ttdifnbODOLkfr-tXSbinQItcmoT0NzEGxNLUwrVAtez-k3VQMIJ7KmrCIfKIgEBmg';
 
 const LOCATIONS = [
   {
     name: 'The Downtown Roastery',
-    address: '142 Craft Avenue',
+    address: CAFE_FULL_ADDRESS,
     hours: 'Mon–Fri · 7am – 9pm',
     quote: 'Our original flagship — where the beans are roasted on-site every morning.',
     image: LOC1_IMG,
@@ -24,7 +32,7 @@ const LOCATIONS = [
   },
   {
     name: 'The Garden Pavilion',
-    address: '88 Botanical Way',
+    address: CAFE_FULL_ADDRESS,
     hours: 'Daily · 8am – 8pm',
     quote: 'A sun-drenched glasshouse for slow mornings and long conversations.',
     image: LOC2_IMG,
@@ -32,7 +40,7 @@ const LOCATIONS = [
   },
   {
     name: 'The Industrial Loft',
-    address: '250 Maker Street',
+    address: CAFE_FULL_ADDRESS,
     hours: 'Mon–Sat · 7am – 10pm',
     quote: 'Exposed brick, late-night espressos, and our seasonal tasting menu.',
     image: LOC3_IMG,
@@ -41,6 +49,26 @@ const LOCATIONS = [
 ];
 
 export default function ContactPage() {
+  const [location, setLocation] = useState<{
+    latitude: number;
+    longitude: number;
+    address: string;
+  } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleFindMyLocation() {
+    setLocating(true);
+    setError(null);
+    try {
+      const result = await getCurrentLocation();
+      setLocation(result);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to find your location.');
+    } finally {
+      setLocating(false);
+    }
+  }
 
   return (
     <div className="aura-home min-h-screen bg-[#fcf9f4] text-[#1c1c19]">
@@ -98,17 +126,48 @@ export default function ContactPage() {
           {/* Sticky map */}
           <div className="lg:col-span-5">
             <div className="sticky top-28 h-[420px] overflow-hidden rounded-xl lg:h-[calc(100vh-140px)]">
-              <img
-                src={MAP_IMG}
-                alt="Aura Cafe locations map"
-                className="h-full w-full object-cover opacity-90 sepia"
+              <iframe
+                title="Aura Cafe location — Serampore, West Bengal"
+                width="100%"
+                height="100%"
+                style={{ border: 0, width: '100%', height: '100%' }}
                 loading="lazy"
+                allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
+                src={googleMapsEmbedUrl()}
               />
-              <div className="absolute inset-x-0 bottom-0 bg-[rgba(246,243,238,0.85)] p-6 backdrop-blur-md">
-                <h3 className="aura-display text-xl font-bold text-[#33210d]">Find Your Space</h3>
+              <div className="absolute inset-x-0 bottom-0 bg-[rgba(246,243,238,0.9)] p-6 backdrop-blur-md">
+                <div className="flex items-center justify-between">
+                  <h3 className="aura-display text-xl font-bold text-[#33210d]">
+                    Find Your Space
+                  </h3>
+                  <button
+                    onClick={handleFindMyLocation}
+                    disabled={locating}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#4b3621] px-3 py-1.5 text-xs font-medium text-[#efe0cd] transition hover:bg-[#33210d] disabled:cursor-wait disabled:opacity-60"
+                    aria-label="Find my location"
+                  >
+                    <Locate className="h-3.5 w-3.5" />
+                    {locating ? 'Locating…' : 'Find My Location'}
+                  </button>
+                </div>
                 <p className="mt-1 text-sm text-[#4e453d]">
-                  482 Grand Avenue, Specialty District, NY 10013 · +1 (555) 839-2049
+                  {location
+                    ? `${location.address} · ${location.latitude.toFixed(4)}°, ${location.longitude.toFixed(4)}°`
+                    : `${CAFE_FULL_ADDRESS} · ${CAFE_PHONE}`}
                 </p>
+                <a
+                  href={googleMapsDirectionUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#4b3621] underline-offset-4 hover:text-[#33210d] hover:underline"
+                >
+                  <MapPin className="h-3 w-3" />
+                  Get Directions
+                </a>
+                {error && (
+                  <p className="mt-1 text-xs text-[#a84236]">{error}</p>
+                )}
               </div>
             </div>
           </div>

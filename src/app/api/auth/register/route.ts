@@ -7,7 +7,6 @@ const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   email: z.string().email('Invalid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
-  role: z.enum(['customer', 'admin', 'staff']).default('customer'),
 });
 
 export async function POST(request: Request) {
@@ -22,7 +21,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, email, password, role } = parsed.data;
+    // Public registration is always a customer account.
+    // Admin/staff accounts are created via `npm run db:seed` or Prisma Studio only.
+    const { name, email, password } = parsed.data;
+    const role = 'customer';
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({

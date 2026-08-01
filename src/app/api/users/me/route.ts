@@ -19,7 +19,15 @@ export async function GET() {
       }),
       prisma.order.findMany({
         where: { userId: session.user.id },
-        select: { id: true, totalAmount: true, status: true, createdAt: true, orderNumber: true },
+        select: {
+          id: true,
+          totalAmount: true,
+          status: true,
+          createdAt: true,
+          orderNumber: true,
+          type: true,
+          customerName: true,
+        },
         orderBy: { createdAt: 'desc' },
         take: 5,
       }),

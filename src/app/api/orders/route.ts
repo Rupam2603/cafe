@@ -2,30 +2,31 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { emitToRoom } from '@/lib/socket';
 import { auth } from '@/auth';
-import { INITIAL_ORDERS } from '@/lib/seed-data';
+import { requireRole } from '@/lib/api-guard';
+import { computeOrderTotals, deductGiftCard, recordLoyaltyRedemption } from '@/lib/order-totals';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  // Order data contains customer PII (name, email, phone) — admin only.
+  const authz = await requireRole(['admin']);
+  if (!authz.ok) return authz.response;
+
   try {
-    let orders = await prisma.order.findMany({
+    const orders = await prisma.order.findMany({
       include: { items: { include: { menuItem: true } }, table: true },
       orderBy: { createdAt: 'desc' },
     });
 
-    if (orders.length === 0) {
-      orders = INITIAL_ORDERS as any;
-    }
-
     return NextResponse.json(orders, {
       headers: {
-        'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+        'Cache-Control': 'private, no-store',
       },
     });
   } catch {
-    return NextResponse.json(INITIAL_ORDERS, {
+    return NextResponse.json([], {
       headers: {
-        'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+        'Cache-Control': 'private, no-store',
       },
     });
   }
@@ -37,8 +38,18 @@ export async function POST(request: Request) {
     const body = await request.json();
     const randomNum = Math.floor(1000 + Math.random() * 9000);
     const orderNumber = `AURA-${randomNum}`;
+
     const loyaltyPointsRedeemed = parseInt(body.loyaltyPointsRedeemed || '0', 10);
-    const loyaltyDiscountAmount = parseFloat(body.loyaltyDiscountAmount || '0');
+
+    // Server-side total computation — client prices are never trusted.
+    const totals = await computeOrderTotals({
+      lines: body.items || [],
+      orderType: body.type || 'pickup',
+      tipAmount: body.tipAmount,
+      userId: session?.user?.id || null,
+      loyaltyPointsToRedeem: loyaltyPointsRedeemed,
+      giftCardCode: body.giftCardCode || null,
+    });
 
     const newOrder = await prisma.order.create({
       data: {
@@ -46,33 +57,32 @@ export async function POST(request: Request) {
         customerName: body.customerName,
         email: body.email,
         phone: body.phone,
-        type: body.type || 'pickup',
+        type: totals.deliveryFee > 0 ? 'delivery' : body.type || 'pickup',
         status: 'preparing',
-        totalAmount: parseFloat(body.totalAmount),
-        taxAmount: parseFloat(body.taxAmount || '0'),
-        tipAmount: parseFloat(body.tipAmount || '0'),
+        totalAmount: totals.totalAmount,
+        taxAmount: totals.taxAmount,
+        tipAmount: totals.tipAmount,
         address: body.address || '',
         notes: body.notes || '',
         paymentStatus: body.paymentStatus || 'paid',
-        paymentMethod: body.paymentMethod || 'credit_card',
+        paymentMethod: body.paymentMethod || 'cash_on_delivery',
         userId: session?.user?.id || null,
         items: {
-          create: body.items.map((item: any) => ({
-            menuItemId: item.menuItemId || item.id,
-            quantity: item.quantity,
-            unitPrice: parseFloat(item.price),
-            options: JSON.stringify(item.options || {}),
+          create: totals.lines.map((line) => ({
+            menuItemId: line.menuItemId,
+            quantity: line.quantity,
+            unitPrice: line.unitPrice,
+            options: line.options,
           })),
         },
       },
       include: { items: { include: { menuItem: true } } },
     });
 
-    // Loyalty: earn points on the order value and record any redeemed points
-    // for logged-in users (parity with the Razorpay flow).
+    // Loyalty: earn points on the (server-validated) paid amount.
     const userId = session?.user?.id;
     if (userId) {
-      const pointsEarned = Math.floor(parseFloat(body.totalAmount || '0'));
+      const pointsEarned = Math.floor(totals.totalAmount);
       if (pointsEarned > 0) {
         await prisma.loyaltyPoint.create({
           data: {
@@ -84,31 +94,18 @@ export async function POST(request: Request) {
           },
         });
       }
-      if (loyaltyPointsRedeemed > 0) {
-        await prisma.loyaltyPoint.create({
-          data: {
-            userId,
-            points: loyaltyPointsRedeemed,
-            type: 'redeemed',
-            description: `Points redeemed on Order ${orderNumber} (₹${loyaltyDiscountAmount || 0} off)`,
-            orderId: newOrder.id,
-          },
+      if (loyaltyPointsRedeemed > 0 && totals.loyaltyDiscount > 0) {
+        await recordLoyaltyRedemption({
+          userId,
+          points: loyaltyPointsRedeemed,
+          description: `Points redeemed on Order ${orderNumber} (₹${totals.loyaltyDiscount} off)`,
         });
       }
     }
 
-    // Gift card: deduct the applied amount from the card balance (and deactivate when fully spent).
-    const giftCardCode = (body.giftCardCode || '').toString().toUpperCase().trim();
-    const giftCardDiscountAmount = parseFloat(body.giftCardDiscountAmount || '0');
-    if (giftCardCode && giftCardDiscountAmount > 0) {
-      const card = await prisma.giftCard.findUnique({ where: { code: giftCardCode } });
-      if (card && card.active) {
-        const newBalance = Math.max(0, card.balance - giftCardDiscountAmount);
-        await prisma.giftCard.update({
-          where: { id: card.id },
-          data: { balance: newBalance, active: newBalance > 0 },
-        });
-      }
+    // Gift card: deduct the server-validated amount exactly once.
+    if (body.giftCardCode && totals.giftCardDiscount > 0) {
+      await deductGiftCard(body.giftCardCode.toString().toUpperCase().trim(), totals.giftCardDiscount);
     }
 
     // Realtime: notify admin/KDS of the new order and the customer's tracker room.

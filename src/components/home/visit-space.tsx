@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Wifi, Armchair, Car, MapPin } from 'lucide-react';
+import { googleMapsDirectionUrl } from '@/lib/cafe-constants';
 
 // Interior imagery from the provided design (kept as-is)
 const SPACE_IMG =
@@ -40,13 +41,15 @@ export function VisitSpace() {
               </li>
             ))}
           </ul>
-          <Link
-            href="/contact"
+          <a
+            href={googleMapsDirectionUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
             className="mt-10 inline-flex items-center gap-2 rounded-lg bg-[#4b3621] px-8 py-4 text-sm font-semibold uppercase tracking-[0.08em] text-[#efe0cd] transition hover:bg-[#33210d] active:scale-95"
           >
             <MapPin className="h-4 w-4" />
             Get Directions
-          </Link>
+          </a>
         </div>
 
         <div className="group relative overflow-hidden rounded-2xl soft-shadow">

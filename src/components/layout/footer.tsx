@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { Coffee, MapPin, Phone, Mail, Clock, Award, Share2, Globe, MessageCircle } from 'lucide-react';
+import { Coffee, MapPin, Phone, Mail, Clock, Award, Share2, Globe, MessageCircle, Navigation } from 'lucide-react';
+import { CAFE_FULL_ADDRESS, CAFE_PHONE, CAFE_EMAIL, googleMapsDirectionUrl } from '@/lib/cafe-constants';
 
 export function Footer() {
   return (
@@ -85,15 +86,26 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-[#4e453d]">
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#4b3621]" />
-                <span>482 Grand Avenue, Specialty District, Suite 100</span>
+                <span>{CAFE_FULL_ADDRESS}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="h-4 w-4 shrink-0 text-[#4b3621]" />
-                <span>+1 (555) 839-2049</span>
+                <span>{CAFE_PHONE}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-4 w-4 shrink-0 text-[#4b3621]" />
-                <span>hello@auraartisancafe.com</span>
+                <span>{CAFE_EMAIL}</span>
+              </li>
+              <li className="flex items-start gap-3 pt-1">
+                <Navigation className="mt-0.5 h-5 w-5 shrink-0 text-[#4b3621]" />
+                <a
+                  href={googleMapsDirectionUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#33210d]"
+                >
+                  Get Directions
+                </a>
               </li>
             </ul>
           </div>

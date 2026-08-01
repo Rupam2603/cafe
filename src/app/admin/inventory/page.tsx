@@ -2,11 +2,10 @@
 
 import React, { useState } from 'react';
 import { Package, AlertTriangle, Plus, RefreshCw, CheckCircle2 } from 'lucide-react';
-import { INITIAL_INVENTORY } from '@/lib/seed-data';
 import { formatPrice } from '@/lib/utils';
 
 export default function AdminInventoryPage() {
-  const [inventory, setInventory] = useState<any[]>(INITIAL_INVENTORY);
+  const [inventory, setInventory] = useState<any[]>([]);
 
   const handleRestock = (id: string, amount: number) => {
     setInventory((prev) =>

@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireRole } from '@/lib/api-guard';
 
 export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authz = await requireRole(['admin']);
+  if (!authz.ok) return authz.response;
+
   const { id } = await params;
   try {
     const body = await request.json();
@@ -33,6 +37,9 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authz = await requireRole(['admin']);
+  if (!authz.ok) return authz.response;
+
   const { id } = await params;
   try {
     await prisma.menuItem.delete({

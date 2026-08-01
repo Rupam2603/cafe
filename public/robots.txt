@@ -1,9 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /profile/
-Disallow: /orders/
-Disallow: /checkout/
-
-Sitemap: https://aura-cafe.vercel.app/sitemap.xml

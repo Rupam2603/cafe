@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin, Phone, Clock, Compass, Navigation } from 'lucide-react';
+import { CAFE_FULL_ADDRESS, CAFE_PHONE, CAFE_EMAIL, googleMapsDirectionUrl } from '@/lib/cafe-constants';
 
 export function HoursLocation() {
   return (
@@ -28,8 +29,7 @@ export function HoursLocation() {
                 <div>
                   <h3 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Address</h3>
                   <p className="text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                    24, Gulmohar Lane<br />
-                    Near City Center, Bengaluru 560001
+                    {CAFE_FULL_ADDRESS}
                   </p>
                 </div>
               </div>
@@ -54,14 +54,14 @@ export function HoursLocation() {
                 </div>
                 <div>
                   <h3 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Contact</h3>
-                  <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">+91 98765 43210</p>
-                  <p className="text-sm text-stone-600 dark:text-stone-400">hello@auraindiacafe.com</p>
+                  <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">{CAFE_PHONE}</p>
+                  <p className="text-sm text-stone-600 dark:text-stone-400">{CAFE_EMAIL}</p>
                 </div>
               </div>
             </div>
 
             <a
-              href="https://maps.google.com"
+              href={googleMapsDirectionUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full flex items-center justify-center gap-2 bg-[#C9A24B] hover:bg-[#B08D3E] text-white font-bold py-3.5 rounded-xl transition shadow-md"

@@ -3,13 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DollarSign, ShoppingBag, Calendar, AlertTriangle, TrendingUp, ArrowRight, Clock, RefreshCw } from 'lucide-react';
-import { INITIAL_ORDERS, INITIAL_RESERVATIONS, INITIAL_INVENTORY } from '@/lib/seed-data';
 import { formatPrice } from '@/lib/utils';
 
 export default function AdminDashboardPage() {
-  const [orders, setOrders] = useState<any[]>(INITIAL_ORDERS);
-  const [reservations, setReservations] = useState<any[]>(INITIAL_RESERVATIONS);
-  const [inventory, setInventory] = useState<any[]>(INITIAL_INVENTORY);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [reservations, setReservations] = useState<any[]>([]);
+  const [inventory, setInventory] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
   const fetchDashboardData = async () => {

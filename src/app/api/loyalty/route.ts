@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
+import { requireRole } from '@/lib/api-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,12 +59,12 @@ export async function GET() {
   }
 }
 
-// POST /api/loyalty — earn or redeem points (server-side call; admin adjustments)
+// POST /api/loyalty — earn or redeem points (admin adjustments only).
+// Customers never adjust their own balances; points are earned automatically
+// on orders and redeemed through the checkout flow.
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const authz = await requireRole(['admin']);
+  if (!authz.ok) return authz.response;
 
   try {
     const body = await request.json();
@@ -72,18 +73,19 @@ export async function POST(request: Request) {
     if (!userId || !type || !points || !description) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
-
-    // Users may only adjust their own points; admins may adjust anyone's.
-    const isAdmin = session.user.role === 'admin';
-    if (userId !== session.user.id && !isAdmin) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    if (!['earned', 'redeemed', 'expired'].includes(type)) {
+      return NextResponse.json({ error: 'Invalid point type' }, { status: 400 });
+    }
+    const pts = parseInt(points);
+    if (!Number.isFinite(pts) || pts <= 0) {
+      return NextResponse.json({ error: 'Invalid points amount' }, { status: 400 });
     }
 
     const loyaltyPoint = await prisma.loyaltyPoint.create({
       data: {
         userId,
-        points: parseInt(points),
-        type, // earned or redeemed
+        points: pts,
+        type,
         description,
         orderId: orderId || null,
       },

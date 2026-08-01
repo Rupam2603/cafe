@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireRole } from '@/lib/api-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,6 +35,9 @@ function resolveRange(range: string, from?: string, to?: string): { start: Date;
 }
 
 export async function GET(request: Request) {
+  const authz = await requireRole(['admin']);
+  if (!authz.ok) return authz.response;
+
   const { searchParams } = new URL(request.url);
   const range = searchParams.get('range') || '7d';
   const from = searchParams.get('from') || undefined;

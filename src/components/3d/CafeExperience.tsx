@@ -7,6 +7,7 @@ import { CafeScene } from './scene/CafeScene';
 import { SceneOverlay, ScrollIndicator, ChapterTitle, CartHUDBadge } from './ui/SceneOverlay';
 import { detectWebGL, prefersReducedMotion } from '@/lib/webglDetect';
 import { useSceneStore } from '@/lib/sceneStore';
+import { CAFE_LOCALITY_SHORT, CAFE_PHONE, googleMapsDirectionUrl } from '@/lib/cafe-constants';
 import { useCart } from '@/components/providers/cart-provider';
 import { Hero } from '@/components/home/hero';
 import { FeaturedItems } from '@/components/home/featured-items';
@@ -222,8 +223,8 @@ export function CafeExperience() {
               <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-xs text-stone-700">
                 <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 text-[#96732c]" /> Mon–Thu 7AM–9PM</span>
                 <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 text-[#96732c]" /> Fri–Sat 7AM–11PM</span>
-                <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-[#96732c]" /> +1 (555) 839-2049</span>
-                <span className="flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5 text-[#96732c]" /> 482 Grand Avenue</span>
+                <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-[#96732c]" /> {CAFE_PHONE}</span>
+                <span className="flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5 text-[#96732c]" /> {CAFE_LOCALITY_SHORT}</span>
               </div>
             </div>
           </ChapterContent>

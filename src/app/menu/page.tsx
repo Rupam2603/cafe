@@ -227,6 +227,7 @@ export default function MenuPage() {
                       src={item.image}
                       alt={item.name}
                       fill
+                      sizes="(max-width: 639px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute left-3 top-3 flex flex-wrap gap-1">

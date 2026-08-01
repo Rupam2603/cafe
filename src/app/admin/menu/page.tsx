@@ -3,11 +3,10 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { Plus, Edit2, Trash2, CheckCircle2, XCircle, Search, X } from 'lucide-react';
-import { INITIAL_MENU_ITEMS } from '@/lib/seed-data';
 import { formatPrice } from '@/lib/utils';
 
 export default function AdminMenuPage() {
-  const [items, setItems] = useState<any[]>(INITIAL_MENU_ITEMS);
+  const [items, setItems] = useState<any[]>([]);
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editItem, setEditItem] = useState<any>(null);

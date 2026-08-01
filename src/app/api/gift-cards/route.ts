@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
 import { sendGiftCardEmail } from '@/lib/email';
+import { verifyRazorpayPayment, fetchRazorpayPayment } from '@/lib/razorpay';
+import { MIN_GIFT_CARD_AMOUNT, MAX_GIFT_CARD_AMOUNT } from '@/lib/order-totals';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,15 +16,58 @@ function generateGiftCode(): string {
   return code;
 }
 
-// POST /api/gift-cards — purchase a new gift card
+/**
+ * POST /api/gift-cards — purchase a gift card.
+ * A gift card is only created after a REAL, verified Razorpay payment for at
+ * least the requested amount. paymentId/orderId/signature are required.
+ */
 export async function POST(request: Request) {
   try {
     const session = await auth();
     const body = await request.json();
-    const { amount, recipientEmail, senderName, message } = body;
+    const { amount, recipientEmail, senderName, message, paymentId, orderId, signature } = body;
 
-    if (!amount || amount <= 0) {
-      return NextResponse.json({ error: 'Invalid amount' }, { status: 400 });
+    const amountNum = parseFloat(amount);
+    if (!Number.isFinite(amountNum) || amountNum < MIN_GIFT_CARD_AMOUNT || amountNum > MAX_GIFT_CARD_AMOUNT) {
+      return NextResponse.json(
+        { error: `Gift card amount must be between ₹${MIN_GIFT_CARD_AMOUNT} and ₹${MAX_GIFT_CARD_AMOUNT}` },
+        { status: 400 }
+      );
+    }
+
+    if (!paymentId || !orderId || !signature) {
+      return NextResponse.json(
+        { error: 'Gift cards require a verified payment. Please complete payment first.' },
+        { status: 402 }
+      );
+    }
+
+    // 1. Verify the payment signature.
+    const isValid = verifyRazorpayPayment({
+      razorpay_order_id: String(orderId),
+      razorpay_payment_id: String(paymentId),
+      razorpay_signature: String(signature),
+    });
+    if (!isValid) {
+      return NextResponse.json({ error: 'Payment verification failed' }, { status: 400 });
+    }
+
+    // 2. Confirm the payment was actually captured and covers the requested amount.
+    let payment;
+    try {
+      payment = await fetchRazorpayPayment(String(paymentId));
+    } catch {
+      return NextResponse.json(
+        { error: 'Could not confirm payment with the gateway. Please contact support.' },
+        { status: 502 }
+      );
+    }
+    const captured = payment?.status === 'captured' || payment?.status === 'authorized';
+    if (!captured || Number(payment.amount) < Math.round(amountNum * 100)) {
+      return NextResponse.json(
+        { error: 'Payment was not completed for the requested amount' },
+        { status: 402 }
+      );
     }
 
     // Generate unique code
@@ -42,8 +87,8 @@ export async function POST(request: Request) {
     const giftCard = await prisma.giftCard.create({
       data: {
         code,
-        balance: parseFloat(amount),
-        initialAmount: parseFloat(amount),
+        balance: amountNum,
+        initialAmount: amountNum,
         recipientEmail: recipientEmail || null,
         senderName: senderName || 'A friend',
         message: message || null,
@@ -59,7 +104,7 @@ export async function POST(request: Request) {
         recipientEmail,
         senderName || 'A friend',
         code,
-        parseFloat(amount),
+        amountNum,
         message
       ).catch((err) => console.error('Gift card email error:', err));
     }

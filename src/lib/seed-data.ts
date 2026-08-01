@@ -283,7 +283,7 @@ export const INITIAL_MENU_ITEMS = [
     description: 'Flaky puff pastry filled with creamy garlic spinach, Greek feta cheese, and roasted pine nuts.',
     price: 460,
     category: 'bakery',
-    image: 'https://images.unsplash.com/photo-1621236378699-8597faf6a145?auto=format&fit=crop&w=1200&q=85',
+    image: '/assets/menu/spinach-feta-danish.jpg',
     available: true,
     dietary: 'vegetarian',
     calories: 320,

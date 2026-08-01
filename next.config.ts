@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000';
+
 const nextConfig: NextConfig = {
   transpilePackages: ['three'],
   images: {
@@ -7,6 +9,10 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'images.unsplash.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'lh3.googleusercontent.com',
       },
     ],
     formats: ['image/avif', 'image/webp'],
@@ -17,6 +23,37 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   reactStrictMode: true,
+  async headers() {
+    const socketOrigin = SOCKET_URL.replace(/^https?:\/\//, '').replace(/:\d+$/, '');
+    const socketWs = SOCKET_URL.replace(/^http/, 'ws');
+    const csp = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https://images.unsplash.com https://lh3.googleusercontent.com",
+      `connect-src 'self' ${socketWs} wss://${socketOrigin} https://nominatim.openstreetmap.org https://api.razorpay.com https://checkout.razorpay.com`,
+      "frame-src https://checkout.razorpay.com https://www.google.com",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "object-src 'none'",
+    ].join('; ');
+
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self), payment=()' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+          { key: 'Content-Security-Policy', value: csp },
+        ],
+      },
+    ];
+  },
   webpack(config) {
     // Handle 3D asset formats (.glb, .gltf, .hdr)
     config.module.rules.push({

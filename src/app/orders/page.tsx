@@ -3,23 +3,24 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, RefreshCw } from 'lucide-react';
-import { INITIAL_ORDERS } from '@/lib/seed-data';
 import { formatPrice } from '@/lib/utils';
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<any[]>(INITIAL_ORDERS);
+  const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/orders');
+      const response = await fetch('/api/users/me');
       const data = await response.json();
-      if (Array.isArray(data) && data.length > 0) {
-        setOrders(data);
+      if (response.ok && Array.isArray(data.recentOrders)) {
+        setOrders(data.recentOrders);
+      } else if (response.status === 401) {
+        setOrders([]);
       }
     } catch {
-      // Fallback to seed orders
+      // Fallback to empty state
     } finally {
       setLoading(false);
     }

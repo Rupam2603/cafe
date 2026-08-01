@@ -250,53 +250,16 @@ export default function CheckoutPage() {
             notes: formData.notes,
           },
           orderType,
+          loyaltyPointsToRedeem: loyaltyPointsInput,
+          giftCardCode: appliedGiftCardCode,
         }),
       });
 
       const checkoutData = await checkoutRes.json();
 
       if (!checkoutData.success || !checkoutData.razorpayOrderId) {
-        // Developer Demo Fallback for local testing without valid Razorpay keys
-        console.warn('Razorpay order creation failed, proceeding with Demo Fallback', checkoutData.error);
-        
-        const verifyRes = await fetch('/api/payments/verify-razorpay', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            paymentId: `pay_DEMO${Date.now()}`,
-            orderId: `order_DEMO${Date.now()}`,
-            signature: 'demo_signature',
-            customerName: formData.name,
-            email: formData.email,
-            phone: formData.phone,
-            type: orderType,
-            totalAmount: effectiveTotal,
-            taxAmount: tax,
-            tipAmount,
-            address: orderType === 'delivery' ? formData.address : 'Counter Pickup',
-            notes: formData.notes,
-            items,
-            paymentMethod,
-            loyaltyPointsRedeemed: loyaltyPointsInput,
-            loyaltyDiscountAmount: loyaltyDiscount,
-            giftCardCode: appliedGiftCardCode,
-            giftCardDiscountAmount: giftCardDiscount,
-          }),
-        });
-
-        const verifyData = await verifyRes.json();
-
-        if (verifyData.success) {
-          if (verifyData.order) {
-            sessionStorage.setItem('aura_pending_order', JSON.stringify(verifyData.order));
-          }
-          sessionStorage.setItem('aura_payment_method', paymentMethod);
-          clearCart();
-          router.push(`/checkout/success?payment_id=pay_DEMO&order_id=order_DEMO&signature=demo`);
-        } else {
-          setErrorMessage(verifyData.error || 'Demo Payment verification failed.');
-          setLoading(false);
-        }
+        setErrorMessage(checkoutData.error || 'Payment gateway failed to initialize. Please try again.');
+        setLoading(false);
         return;
       }
 

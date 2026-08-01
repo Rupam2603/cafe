@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { INITIAL_MENU_ITEMS } from '@/lib/seed-data';
+import { requireRole } from '@/lib/api-guard';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -24,10 +24,6 @@ export async function GET(request: Request) {
       orderBy: { createdAt: 'desc' },
     });
 
-    if (items.length === 0) {
-      items = INITIAL_MENU_ITEMS as any;
-    }
-
     if (query) {
       const q = query.toLowerCase();
       items = items.filter(
@@ -43,22 +39,7 @@ export async function GET(request: Request) {
       },
     });
   } catch {
-    let items = INITIAL_MENU_ITEMS;
-    if (category && category !== 'all') {
-      items = items.filter((item) => item.category === category);
-    }
-    if (featured === 'true') {
-      items = items.filter((item) => item.featured);
-    }
-    if (query) {
-      const q = query.toLowerCase();
-      items = items.filter(
-        (item) =>
-          item.name.toLowerCase().includes(q) ||
-          item.description.toLowerCase().includes(q)
-      );
-    }
-    return NextResponse.json(items, {
+    return NextResponse.json([], {
       headers: {
         'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
       },
@@ -67,6 +48,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const authz = await requireRole(['admin']);
+  if (!authz.ok) return authz.response;
+
   try {
     const body = await request.json();
     const newItem = await prisma.menuItem.create({

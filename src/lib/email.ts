@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { SITE_URL } from '@/lib/site';
 
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_SERVER_HOST || 'smtp.gmail.com',
@@ -134,7 +135,7 @@ export async function sendOrderStatusEmail(
       <div style="padding:32px;">
         <p style="color:#292524;font-size:15px;">Hi <strong>${customerName}</strong>,</p>
         <p style="color:#57534e;font-size:15px;line-height:1.6;">${message}</p>
-        <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/orders" style="display:inline-block;margin-top:20px;background:${color};color:white;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:bold;font-size:14px;">Track Your Order</a>
+        <a href="${SITE_URL}/orders" style="display:inline-block;margin-top:20px;background:${color};color:white;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:bold;font-size:14px;">Track Your Order</a>
       </div>
       <div style="background:#1c1917;padding:20px;text-align:center;">
         <p style="color:#78716c;font-size:12px;margin:0;">© 2026 Aura Artisan Cafe</p>
@@ -240,7 +241,7 @@ export async function sendGiftCardEmail(
           <p style="color:#78716c;font-size:14px;margin:12px 0 0;">Value: <strong style="color:#d97706;font-size:18px;">${formatPrice(amount)}</strong></p>
         </div>
         <p style="color:#57534e;font-size:14px;">Use this code at checkout on your next order at Aura Artisan Cafe.</p>
-        <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/menu" style="display:inline-block;margin-top:20px;background:linear-gradient(135deg,#b45309,#d97706);color:white;text-decoration:none;padding:14px 28px;border-radius:10px;font-weight:bold;font-size:14px;">Order Now ☕</a>
+        <a href="${SITE_URL}/menu" style="display:inline-block;margin-top:20px;background:linear-gradient(135deg,#b45309,#d97706);color:white;text-decoration:none;padding:14px 28px;border-radius:10px;font-weight:bold;font-size:14px;">Order Now ☕</a>
       </div>
       <div style="background:#1c1917;padding:20px;text-align:center;">
         <p style="color:#78716c;font-size:12px;margin:0;">© 2026 Aura Artisan Cafe · Crafted with ♥</p>

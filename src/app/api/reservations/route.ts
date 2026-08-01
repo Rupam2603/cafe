@@ -1,26 +1,23 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { INITIAL_RESERVATIONS } from '@/lib/seed-data';
 import { sendReservationConfirmationEmail } from '@/lib/email';
+import { requireRole } from '@/lib/api-guard';
 
 export async function GET() {
+  // Reservation data contains customer PII (name, email, phone) — admin only.
+  const authz = await requireRole(['admin']);
+  if (!authz.ok) return authz.response;
+
   try {
-    let reservations = await prisma.reservation.findMany({
+    const reservations = await prisma.reservation.findMany({
       orderBy: { createdAt: 'desc' },
     });
-    if (reservations.length === 0) {
-      reservations = INITIAL_RESERVATIONS as any;
-    }
     return NextResponse.json(reservations, {
-      headers: {
-        'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
-      },
+      headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch {
-    return NextResponse.json(INITIAL_RESERVATIONS, {
-      headers: {
-        'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
-      },
+    return NextResponse.json([], {
+      headers: { 'Cache-Control': 'private, no-store' },
     });
   }
 }
@@ -65,9 +62,16 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const authz = await requireRole(['admin', 'staff']);
+  if (!authz.ok) return authz.response;
+
   try {
     const body = await request.json();
     const { id, status } = body;
+    const allowedStatuses = ['pending', 'confirmed', 'cancelled', 'completed', 'no_show'];
+    if (!allowedStatuses.includes(status)) {
+      return NextResponse.json({ error: 'Invalid reservation status' }, { status: 400 });
+    }
 
     const updated = await prisma.reservation.update({
       where: { id },

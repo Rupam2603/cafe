@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { verifyRazorpayPayment } from '@/lib/razorpay';
+import { verifyRazorpayPayment, fetchRazorpayPayment } from '@/lib/razorpay';
 import { prisma } from '@/lib/prisma';
 import { sendOrderConfirmationEmail } from '@/lib/email';
 import { auth } from '@/auth';
+import { computeOrderTotals, deductGiftCard, recordLoyaltyRedemption } from '@/lib/order-totals';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,17 +24,12 @@ export async function POST(request: Request) {
       email,
       phone,
       type,
-      totalAmount,
-      taxAmount,
-      tipAmount,
       address,
       notes,
       items,
       paymentMethod,
       loyaltyPointsRedeemed,
-      loyaltyDiscountAmount,
       giftCardCode,
-      giftCardDiscountAmount,
     } = body;
 
     const rzpPaymentId = paymentId || razorpay_payment_id;
@@ -47,19 +43,14 @@ export async function POST(request: Request) {
       );
     }
 
-    // Verify signature
+    // Verify signature — always strict, no dev fallback in production paths.
     const isValid = verifyRazorpayPayment({
       razorpay_order_id: rzpOrderId,
       razorpay_payment_id: rzpPaymentId,
       razorpay_signature: rzpSignature,
     });
 
-    // Allow dev fallback if test keys used
-    const isDevFallback =
-      process.env.NODE_ENV !== 'production' &&
-      process.env.RAZORPAY_KEY_SECRET?.includes('your_razorpay');
-
-    if (!isValid && !isDevFallback) {
+    if (!isValid) {
       console.error('Invalid Razorpay signature for order:', rzpOrderId);
       return NextResponse.json(
         { success: false, error: 'Invalid payment signature' },
@@ -67,48 +58,82 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create the order in DB
-    let newOrder = null;
-    const parsedTotal = parseFloat(totalAmount || 0);
+    if (!items || items.length === 0) {
+      return NextResponse.json(
+        { success: false, error: 'Order must contain at least one item' },
+        { status: 400 }
+      );
+    }
 
-    if (items && items.length > 0) {
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
-      const orderNumber = `AURA-${randomNum}`;
+    // Server-side totals — client-supplied amounts are ignored.
+    const totals = await computeOrderTotals({
+      lines: items,
+      orderType: type || 'pickup',
+      tipAmount: body.tipAmount,
+      userId: session?.user?.id || null,
+      loyaltyPointsToRedeem: parseInt(loyaltyPointsRedeemed || '0', 10),
+      giftCardCode: giftCardCode || null,
+    });
 
-      newOrder = await prisma.order.create({
-        data: {
-          orderNumber,
-          customerName: customerName || 'Valued Customer',
-          email: email || '',
-          phone: phone || '',
-          type: type || 'pickup',
-          status: 'preparing',
-          totalAmount: parsedTotal,
-          taxAmount: parseFloat(taxAmount || 0),
-          tipAmount: parseFloat(tipAmount || 0),
-          address: address || '',
-          notes: notes || '',
-          paymentStatus: 'paid',
-          paymentMethod: paymentMethod || 'razorpay',
-          stripePaymentIntentId: rzpPaymentId,
-          userId: session?.user?.id || null,
-          items: {
-            create: items.map((item: any) => ({
-              menuItemId: item.menuItemId || item.id,
-              quantity: item.quantity,
-              unitPrice: parseFloat(item.price),
-              options: JSON.stringify(item.options || {}),
-            })),
-          },
+    // Confirm the captured payment covers the verified total.
+    let payment;
+    try {
+      payment = await fetchRazorpayPayment(rzpPaymentId);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'Could not confirm payment with the gateway. Please contact support.' },
+        { status: 502 }
+      );
+    }
+    const captured = payment?.status === 'captured' || payment?.status === 'authorized';
+    if (!captured || Number(payment.amount) < totals.totalAmount * 100) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Payment amount does not match the order total. Please contact support.',
         },
-        include: { items: { include: { menuItem: true } } },
-      });
+        { status: 402 }
+      );
+    }
 
-      // Earn loyalty points for logged-in users
-      const userId = session?.user?.id;
-      if (userId) {
-        const pointsEarned = Math.floor(parsedTotal * POINTS_PER_RUPEE);
+    // Create the order in DB with server-validated numbers.
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
+    const orderNumber = `AURA-${randomNum}`;
 
+    const newOrder = await prisma.order.create({
+      data: {
+        orderNumber,
+        customerName: customerName || 'Valued Customer',
+        email: email || '',
+        phone: phone || '',
+        type: totals.deliveryFee > 0 ? 'delivery' : type || 'pickup',
+        status: 'preparing',
+        totalAmount: totals.totalAmount,
+        taxAmount: totals.taxAmount,
+        tipAmount: totals.tipAmount,
+        address: address || '',
+        notes: notes || '',
+        paymentStatus: 'paid',
+        paymentMethod: paymentMethod || 'razorpay',
+        stripePaymentIntentId: rzpPaymentId,
+        userId: session?.user?.id || null,
+        items: {
+          create: totals.lines.map((line) => ({
+            menuItemId: line.menuItemId,
+            quantity: line.quantity,
+            unitPrice: line.unitPrice,
+            options: line.options,
+          })),
+        },
+      },
+      include: { items: { include: { menuItem: true } } },
+    });
+
+    // Earn loyalty points for logged-in users (based on the verified total).
+    const userId = session?.user?.id;
+    if (userId) {
+      const pointsEarned = Math.floor(totals.totalAmount * POINTS_PER_RUPEE);
+      if (pointsEarned > 0) {
         await prisma.loyaltyPoint.create({
           data: {
             userId,
@@ -118,51 +143,39 @@ export async function POST(request: Request) {
             orderId: newOrder.id,
           },
         });
-
-        // Record redeemed points if used at checkout
-        if (loyaltyPointsRedeemed && loyaltyPointsRedeemed > 0) {
-          await prisma.loyaltyPoint.create({
-            data: {
-              userId,
-              points: loyaltyPointsRedeemed,
-              type: 'redeemed',
-              description: `Points redeemed on Order ${orderNumber} (₹${loyaltyDiscountAmount || 0} off)`,
-              orderId: newOrder.id,
-            },
-          });
-        }
       }
 
-      // Gift card: deduct the applied amount from the card balance (deactivate when fully spent).
-      const gcCode = (giftCardCode || '').toString().toUpperCase().trim();
-      const gcDiscount = parseFloat(giftCardDiscountAmount || '0');
-      if (gcCode && gcDiscount > 0) {
-        const card = await prisma.giftCard.findUnique({ where: { code: gcCode } });
-        if (card && card.active) {
-          const newBalance = Math.max(0, card.balance - gcDiscount);
-          await prisma.giftCard.update({
-            where: { id: card.id },
-            data: { balance: newBalance, active: newBalance > 0 },
-          });
-        }
+      // Record redeemed points if used at checkout.
+      const pts = parseInt(loyaltyPointsRedeemed || '0', 10);
+      if (pts > 0 && totals.loyaltyDiscount > 0) {
+        await recordLoyaltyRedemption({
+          userId,
+          points: pts,
+          description: `Points redeemed on Order ${orderNumber} (₹${totals.loyaltyDiscount} off)`,
+        });
       }
+    }
 
-      // Send order confirmation email (non-blocking)
-      if (email) {
-        sendOrderConfirmationEmail({
-          orderNumber: newOrder.orderNumber,
-          customerName: customerName || 'Valued Customer',
-          email,
-          totalAmount: parsedTotal,
-          paymentMethod: paymentMethod || 'razorpay',
-          type: type || 'pickup',
-          items: newOrder.items.map((i: any) => ({
-            name: i.menuItem?.name || 'Item',
-            quantity: i.quantity,
-            unitPrice: i.unitPrice,
-          })),
-        }).catch((err) => console.error('Email error:', err));
-      }
+    // Gift card: deduct the server-validated amount exactly once.
+    if (giftCardCode && totals.giftCardDiscount > 0) {
+      await deductGiftCard(giftCardCode.toString().toUpperCase().trim(), totals.giftCardDiscount);
+    }
+
+    // Send order confirmation email (non-blocking)
+    if (email) {
+      sendOrderConfirmationEmail({
+        orderNumber: newOrder.orderNumber,
+        customerName: customerName || 'Valued Customer',
+        email,
+        totalAmount: totals.totalAmount,
+        paymentMethod: paymentMethod || 'razorpay',
+        type: type || 'pickup',
+        items: newOrder.items.map((i: any) => ({
+          name: i.menuItem?.name || 'Item',
+          quantity: i.quantity,
+          unitPrice: i.unitPrice,
+        })),
+      }).catch((err) => console.error('Email error:', err));
     }
 
     return NextResponse.json({
