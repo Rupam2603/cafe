@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { MapPin, Clock, Locate } from 'lucide-react';
 import { AuraHeader } from '@/components/aura/aura-header';
 import { AuraFooter } from '@/components/aura/aura-footer';
@@ -95,12 +96,13 @@ export default function ContactPage() {
                 key={loc.name}
                 className={`flex flex-col overflow-hidden rounded-xl bg-[#f0ede9] shadow-[0_10px_30px_-10px_rgba(75,54,33,0.08)] transition hover:shadow-[0_20px_40px_-12px_rgba(75,54,33,0.18)] md:flex-row ${loc.flip ? 'md:flex-row-reverse' : ''}`}
               >
-                <div className="md:w-2/5">
-                  <img
+                <div className="relative min-h-[220px] md:w-2/5">
+                  <Image
                     src={loc.image}
                     alt={loc.name}
-                    className="h-full min-h-[220px] w-full object-cover"
-                    loading="lazy"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 40vw"
+                    className="object-cover"
                   />
                 </div>
                 <div className="p-8 md:w-3/5">

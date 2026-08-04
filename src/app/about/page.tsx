@@ -1,17 +1,24 @@
 import type { Metadata } from 'next';
 import React from 'react';
+import Image from 'next/image';
 import { AuraHeader } from '@/components/aura/aura-header';
 import { AuraFooter } from '@/components/aura/aura-footer';
 
-/** About page imagery from the "Aura Cafe — Brewing Moments" design kit. */
+/**
+ * About page imagery — high-resolution Unsplash photography (replaces the
+ * original 512×279 AI-generated kit images, which appeared soft/blurry when
+ * upscaled to full-viewport sizes). `?auto=format&fit=crop&w=…&q=90` pulls a
+ * large, sharp source that the Next.js image optimizer then serves at
+ * `quality={100}`.
+ */
 const HERO_IMG =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuABwYrbPAflF0wInmZru1E9Ub55TsTwxaZW7LOby1QDiXuCylH_rPGdOpBL01oVdOqkjDovQlBcjgdcKQTXOc55mRBCf1um3vcQc1M-1pze6CfJfJxRnt15xW8RteDBEcw-oyHQNhA6S5P0UK1CwBJaA-tkeXzmDIHRpq0QQWvHqzxdXkSgxh9Ncj7coWXdjaVXQqL9eHQuM1AW6aq8RZN2B2wwSBgX9SKG0rhTFE2v6CfSpf1Rp67mUw';
+  'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=2000&q=90';
 const CHERRIES_IMG =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuCehpsGSF3fHHaXEJ1g94OQdM8YDpowT9e-6lAj9H3e9jvKE0o3yDTotrBc9L4vJekyZeaUx5Esm7LxuTxNPEPCuCosdm48SseAy5PMJvcz2AXsKTy-JUdO68JoDvAljz3HZhgSPci-OobeUywp4NHMO33LXuH3irpEuO5mDXEpQjhRg-VcK6uzhXWBRiAxEWiTB-oTs51GtbNkv1JNNsEMQI3Ilbmg11bIaj9CbGQrGizj5IVPmRe9ew';
+  'https://images.unsplash.com/photo-1521305916504-4a1121188589?auto=format&fit=crop&w=1400&q=90';
 const ROASTER_IMG =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuAtMS9VLwIL2_poV6xAtmf5FDBjX-_FBbk2iKymqKCLUZMTVpk_jbUIIVG9Fzb31sHk52kgsBq2KE236fbGCHivVig7aqQj1XPY8bgXKZBEAiDzq5Ah2e27R2CpMfvg4xc7TZF7mlFU0Rjvg2GnXxb2Sm4nw01ZuYJltEQ8VWhKEi5K1iJxoL3TVBKfpyhk7APlYT16UTEGDkMKu3dy_K4EzrrryuGfPrr6QqoOkUPvbmwWBuTmaxq4yA';
+  'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1400&q=90';
 const POUROVER_IMG =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuDBA5gx1A1LpXiq1B8s-EMctrWYfFTv_26s1N19quc-sKVY_ITUf2ZprKH-4Ul0HWfR-wwGExf4FRInssdzyb6KE9S-hBk7uZtxDK-zDG5K-Q4iWbBcUEsYuccpeHsJVCrcecUz__MYvWWOxKifL-Wu14GZ1Uj4jpC9FmZkg1VQ9aBKR2AJQgeyHlPrzwBJiAs0PNo5607vclIr156LTrWS91qLKsoqKl05gHnKFc6cneeBQ09T5Fp5AQ';
+  'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=1800&q=90';
 
 export const metadata: Metadata = {
   title: 'Our Story | Aura Artisan Cafe & Specialty Roastery',
@@ -31,10 +38,14 @@ export default function AboutPage() {
       {/* Hero — From Seed to Cup */}
       <section className="relative min-h-[80vh] w-full overflow-hidden bg-[#f6f3ee]">
         <div className="absolute inset-0">
-          <img
+          <Image
             src={HERO_IMG}
             alt=""
-            className="h-full w-full object-cover opacity-60 mix-blend-multiply"
+            fill
+            priority
+            quality={100}
+            sizes="100vw"
+            className="opacity-60 mix-blend-multiply object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#fcf9f4]/30 via-transparent to-[#f6f3ee]" />
         </div>
@@ -78,12 +89,16 @@ export default function AboutPage() {
           </div>
           <div className="relative lg:col-span-7">
             <div className="absolute -left-10 -top-10 -z-10 h-40 w-40 rounded-full bg-[#efe0cd] blur-xl" />
-            <img
-              src={CHERRIES_IMG}
-              alt="Ripe coffee cherries"
-              className="aspect-[4/5] w-full rounded-t-[4rem] rounded-b-lg object-cover shadow-[0_20px_60px_rgba(75,54,33,0.2)]"
-              loading="lazy"
-            />
+            <div className="relative aspect-[4/5] w-full">
+              <Image
+                src={CHERRIES_IMG}
+                alt="Ripe coffee cherries"
+                fill
+                quality={100}
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                className="rounded-t-[4rem] rounded-b-lg object-cover shadow-[0_20px_60px_rgba(75,54,33,0.2)]"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -92,12 +107,16 @@ export default function AboutPage() {
       <section className="bg-[#ebe8e3] py-32">
         <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-5 md:px-16 lg:grid-cols-12">
           <div className="order-2 lg:order-1 lg:col-span-6">
-            <img
-              src={ROASTER_IMG}
-              alt="Roasting drum with beans"
-              className="aspect-square w-full max-w-md rounded-full object-cover shadow-[0_20px_60px_rgba(75,54,33,0.2)]"
-              loading="lazy"
-            />
+            <div className="relative aspect-square w-full max-w-md">
+              <Image
+                src={ROASTER_IMG}
+                alt="Freshly roasted coffee beans"
+                fill
+                quality={100}
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="rounded-full object-cover shadow-[0_20px_60px_rgba(75,54,33,0.2)]"
+              />
+            </div>
           </div>
           <div className="order-1 lg:order-2 lg:col-span-6">
             <span className="inline-block rounded-full bg-[#d5e9bf] px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-[#1a290d]">02. Roasting</span>
@@ -131,11 +150,13 @@ export default function AboutPage() {
 
           <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3 md:auto-rows-[250px]">
             <div className="relative overflow-hidden rounded-xl md:col-span-2 md:row-span-2">
-              <img
+              <Image
                 src={POUROVER_IMG}
                 alt="Pour-over bloom"
-                className="h-full w-full object-cover"
-                loading="lazy"
+                quality={100}
+                fill
+                sizes="(max-width: 1024px) 100vw, 66vw"
+                className="object-cover"
               />
               <div className="absolute bottom-4 left-5 rounded-lg bg-[rgba(252,249,244,0.85)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#33210d] backdrop-blur">
                 The Bloom

@@ -5,14 +5,15 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShoppingBag, User, Menu, X, Coffee } from 'lucide-react';
 import { useCart } from '@/components/providers/cart-provider';
+import { useI18n, LanguageToggle } from '@/lib/i18n';
 
 const NAV = [
-  { name: 'Home', href: '/' },
-  { name: 'Menu', href: '/menu' },
-  { name: 'Story & Craft', href: '/about' },
-  { name: 'Gallery', href: '/gallery' },
-  { name: 'Reservations', href: '/reservations' },
-  { name: 'Contact', href: '/contact' },
+  { key: 'nav.home' as const, href: '/' },
+  { key: 'nav.menu' as const, href: '/menu' },
+  { key: 'nav.about' as const, href: '/about' },
+  { key: 'nav.gallery' as const, href: '/gallery' },
+  { key: 'nav.reservations' as const, href: '/reservations' },
+  { key: 'nav.contact' as const, href: '/contact' },
 ];
 
 /**
@@ -21,6 +22,7 @@ const NAV = [
  */
 export function AuraHeader() {
   const { items, setIsCartOpen } = useCart();
+  const { t } = useI18n();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -52,7 +54,7 @@ export function AuraHeader() {
                     : 'text-[#4e453d] hover:text-[#33210d]'
                 }`}
               >
-                {item.name}
+                {t(item.key)}
               </Link>
             );
           })}
@@ -60,6 +62,7 @@ export function AuraHeader() {
 
         {/* Actions */}
         <div className="flex items-center gap-2.5">
+          <LanguageToggle className="hidden md:inline-flex" />
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
@@ -84,7 +87,7 @@ export function AuraHeader() {
             href="/menu"
             className="hidden rounded-lg bg-[#4b3621] px-6 py-3 text-xs font-semibold uppercase tracking-[0.06em] text-[#efe0cd] transition hover:bg-[#33210d] active:scale-95 sm:inline-block"
           >
-            Order Now
+            {t('nav.orderNow')}
           </Link>
           <button
             type="button"
@@ -111,16 +114,19 @@ export function AuraHeader() {
                   isActive ? 'text-[#33210d] underline underline-offset-4' : 'text-[#4e453d]'
                 }`}
               >
-                {item.name}
+                {t(item.key)}
               </Link>
             );
           })}
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#e8e4dd] pt-3">
+            <LanguageToggle />
+          </div>
           <Link
             href="/menu"
             onClick={() => setOpen(false)}
             className="mt-2 block rounded-lg bg-[#4b3621] px-6 py-3 text-center text-xs font-semibold uppercase tracking-[0.06em] text-[#efe0cd]"
           >
-            Order Now
+            {t('nav.orderNow')}
           </Link>
         </nav>
       )}

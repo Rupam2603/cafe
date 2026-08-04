@@ -216,7 +216,7 @@ export default function AdminMenuPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#4e453d] uppercase font-semibold mb-1">Price ($ USD)</label>
+                  <label className="block text-[#4e453d] uppercase font-semibold mb-1">Price (₹ INR)</label>
                   <input
                     type="number"
                     step="0.01"

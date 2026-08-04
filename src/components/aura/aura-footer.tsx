@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Coffee } from 'lucide-react';
+import { Coffee, BadgeCheck } from 'lucide-react';
+import { GSTIN, FSSAI_BLURB } from '@/lib/cafe-constants';
 
 const EXPLORE_LINKS = [
   { name: 'Menu', href: '/menu' },
@@ -9,8 +10,10 @@ const EXPLORE_LINKS = [
 ];
 
 const LEGAL_LINKS = [
-  { name: 'Privacy Policy', href: '/about' },
-  { name: 'Terms of Service', href: '/about' },
+  { name: 'Privacy Policy', href: '/privacy' },
+  { name: 'Terms of Service', href: '/terms' },
+  { name: 'Refund Policy', href: '/refunds' },
+  { name: 'Delivery Policy', href: '/shipping' },
 ];
 
 /** Shared light footer from the "Aura Cafe — Brewing Moments" design. */
@@ -72,6 +75,17 @@ export function AuraFooter() {
       </div>
       <div className="border-t border-[#e8e4dd] py-5 text-center text-xs text-[#7a7065]">
         © {new Date().getFullYear()} Aura Cafe. All rights reserved.
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#e8e4dd] py-4 text-[11px] text-[#7a7065]">
+        <span className="inline-flex items-center gap-1.5">
+          <BadgeCheck className="h-3.5 w-3.5 text-[#4b3621]" /> GSTIN: {GSTIN}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <BadgeCheck className="h-3.5 w-3.5 text-[#4b3621]" /> {FSSAI_BLURB}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <BadgeCheck className="h-3.5 w-3.5 text-[#4b3621]" /> Made in India 🇮🇳
+        </span>
       </div>
     </footer>
   );

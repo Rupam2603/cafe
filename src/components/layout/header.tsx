@@ -7,12 +7,14 @@ import { signOut, useSession } from 'next-auth/react';
 import { ShoppingBag, Calendar, Coffee, ShieldCheck, Menu, X, ChevronRight, User, LogOut, ChevronDown } from 'lucide-react';
 import { useCart } from '../providers/cart-provider';
 import { useRole } from '../providers/role-provider';
+import { useI18n, LanguageToggle } from '@/lib/i18n';
 
 export function Header() {
   const pathname = usePathname();
   const { items, setIsCartOpen } = useCart();
   const { role, toggleRole } = useRole();
   const { data: session, status } = useSession();
+  const { t } = useI18n();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
@@ -20,12 +22,12 @@ export function Header() {
   const isAdminPath = pathname.startsWith('/admin');
 
   const navLinks = [
-    { name: 'Home', href: '/' },
-    { name: 'Menu', href: '/menu' },
-    { name: 'Story & Craft', href: '/about' },
-    { name: 'Gallery', href: '/gallery' },
-    { name: 'Reservations', href: '/reservations' },
-    { name: 'Contact', href: '/contact' },
+    { key: 'nav.home' as const, href: '/' },
+    { key: 'nav.menu' as const, href: '/menu' },
+    { key: 'nav.about' as const, href: '/about' },
+    { key: 'nav.gallery' as const, href: '/gallery' },
+    { key: 'nav.reservations' as const, href: '/reservations' },
+    { key: 'nav.contact' as const, href: '/contact' },
   ];
 
   const customerLinks = [
@@ -74,7 +76,7 @@ export function Header() {
                         : 'text-[#4e453d] hover:text-[#33210d]'
                     }`}
                   >
-                    {link.name}
+                    {t(link.key)}
                   </Link>
                 );
               })}
@@ -83,6 +85,7 @@ export function Header() {
 
           {/* Right Action Icons */}
           <div className="flex items-center gap-3 sm:gap-4">
+            <LanguageToggle className="hidden md:inline-flex" />
             {role === 'admin' ? (
               <Link
                 href="/admin"
@@ -230,7 +233,7 @@ export function Header() {
                       : 'text-[#4e453d] hover:bg-[#f6f3ee]'
                   }`}
                 >
-                  {link.name}
+                  {t(link.key)}
                 </Link>
               ))}
             </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { Coffee, MapPin, Phone, Mail, Clock, Award, Share2, Globe, MessageCircle, Navigation } from 'lucide-react';
-import { CAFE_FULL_ADDRESS, CAFE_PHONE, CAFE_EMAIL, googleMapsDirectionUrl } from '@/lib/cafe-constants';
+import { Coffee, MapPin, Phone, Mail, Clock, Award, Share2, Globe, MessageCircle, Navigation, BadgeCheck } from 'lucide-react';
+import { CAFE_FULL_ADDRESS, CAFE_PHONE, CAFE_EMAIL, googleMapsDirectionUrl, GSTIN, FSSAI_BLURB } from '@/lib/cafe-constants';
 
 export function Footer() {
   return (
@@ -115,10 +115,27 @@ export function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 border-t border-[#e8e4dd] py-8 text-xs text-[#7a7065] sm:flex-row">
           <p>© {new Date().getFullYear()} Aura Artisan Cafe & Roastery. All Rights Reserved.</p>
           <div className="flex items-center gap-6">
-            <a href="#" className="transition hover:text-[#33210d]">Privacy Policy</a>
-            <a href="#" className="transition hover:text-[#33210d]">Terms of Service</a>
-            <a href="#" className="transition hover:text-[#33210d]">Accessibility</a>
+            <Link href="/privacy" className="transition hover:text-[#33210d]">Privacy Policy</Link>
+            <Link href="/terms" className="transition hover:text-[#33210d]">Terms of Service</Link>
+            <Link href="/refunds" className="transition hover:text-[#33210d]">Refund Policy</Link>
+            <Link href="/shipping" className="transition hover:text-[#33210d]">Delivery Policy</Link>
           </div>
+        </div>
+
+        {/* 🇮🇳 Trust badges */}
+        <div className="flex flex-col items-center justify-center gap-2 border-t border-[#e8e4dd] py-5 text-[11px] text-[#7a7065] sm:flex-row sm:gap-6">
+          <span className="inline-flex items-center gap-1.5">
+            <BadgeCheck className="h-3.5 w-3.5 text-[#4b3621]" />
+            GSTIN: {GSTIN}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <BadgeCheck className="h-3.5 w-3.5 text-[#4b3621]" />
+            {FSSAI_BLURB}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <BadgeCheck className="h-3.5 w-3.5 text-[#4b3621]" />
+            Made in India 🇮🇳
+          </span>
         </div>
       </div>
     </footer>

@@ -45,3 +45,9 @@ next-env.d.ts
 
 # local screenshots / temp artifacts
 /_final_*.png
+
+.vercel
+.env*
+
+# local MCP config with real API keys (never commit)
+.agents/mcp.local.json

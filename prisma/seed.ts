@@ -51,7 +51,9 @@ async function main() {
   for (const item of INITIAL_MENU_ITEMS) {
     await prisma.menuItem.upsert({
       where: { id: item.id },
-      update: {},
+      // Refresh image on re-seed so stale/broken image URLs get corrected
+      // without clobbering admin edits to name/price/description/etc.
+      update: { image: item.image },
       create: {
         id: item.id,
         name: item.name,

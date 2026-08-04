@@ -189,8 +189,8 @@ export default function KitchenDisplayPage() {
       socket.off('order:new', handleNew);
       socket.off('order:updated', handleUpdated);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handlers captured once for socket binding
   }, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- playChime is intentionally captured once
 
   // Polling fallback when the socket is unavailable.
   useEffect(() => {

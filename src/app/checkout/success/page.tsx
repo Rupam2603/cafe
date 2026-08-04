@@ -4,7 +4,7 @@ import React, { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart } from '@/components/providers/cart-provider';
 import { createOrder } from '@/lib/api';
-import { formatPrice } from '@/lib/utils';
+import { formatPrice, formatDateIN } from '@/lib/utils';
 import {
   CheckCircle2,
   Loader2,
@@ -16,8 +16,17 @@ import {
   Store,
   Home,
   ArrowRight,
+  ReceiptText,
+  MessageCircle,
 } from 'lucide-react';
 import Link from 'next/link';
+import {
+  GSTIN,
+  FSSAI_LICENSE,
+  BUSINESS_NAME,
+  WHATSAPP_NUMBER,
+  CAFE_FULL_ADDRESS,
+} from '@/lib/cafe-constants';
 
 function CheckoutSuccessContent() {
   const router = useRouter();
@@ -311,28 +320,50 @@ function CheckoutSuccessContent() {
                 <span>Subtotal</span>
                 <span>{formatPrice(orderData?.totalAmount - (orderData?.taxAmount || 0) - (orderData?.tipAmount || 0) - (orderData?.deliveryFee || 0))}</span>
               </div>
-              {orderData?.taxAmount && (
-                <div className="flex justify-between text-[#4e453d]">
-                  <span>Tax</span>
-                  <span>{formatPrice(orderData.taxAmount)}</span>
-                </div>
-              )}
-              {orderData?.deliveryFee && (
+              {orderData?.taxAmount ? (
+                <>
+                  <div className="flex justify-between pl-3 text-xs text-[#7a7065]">
+                    <span>CGST (4.13%)</span>
+                    <span>{formatPrice(Math.round((orderData.taxAmount / 2) * 100) / 100)}</span>
+                  </div>
+                  <div className="flex justify-between pl-3 text-xs text-[#7a7065]">
+                    <span>SGST (4.13%)</span>
+                    <span>{formatPrice(Math.round((orderData.taxAmount / 2) * 100) / 100)}</span>
+                  </div>
+                  <div className="flex justify-between text-[#4e453d]">
+                    <span>GST Total</span>
+                    <span>{formatPrice(orderData.taxAmount)}</span>
+                  </div>
+                </>
+              ) : null}
+              {orderData?.deliveryFee ? (
                 <div className="flex justify-between text-[#4e453d]">
                   <span>Delivery Fee</span>
                   <span>{formatPrice(orderData.deliveryFee)}</span>
                 </div>
-              )}
-              {orderData?.tipAmount && (
+              ) : null}
+              {orderData?.tipAmount ? (
                 <div className="flex justify-between text-[#4e453d]">
                   <span>Tip</span>
                   <span>{formatPrice(orderData.tipAmount)}</span>
                 </div>
-              )}
+              ) : null}
               <div className="flex justify-between border-t border-[#e8e4dd] pt-2 text-lg font-bold text-[#33210d]">
                 <span>Total</span>
                 <span className="text-[#4b3621]">{formatPrice(orderData?.totalAmount || 0)}</span>
               </div>
+            </div>
+
+            {/* GST Invoice Footer */}
+            <div className="space-y-1.5 rounded-2xl border border-[#e8e4dd] bg-[#f0ede9] p-4 text-[11px] leading-relaxed text-[#7a7065]">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#4b3621]">
+                <ReceiptText className="h-3.5 w-3.5" />
+                Tax Invoice (GST)
+              </div>
+              <p>{BUSINESS_NAME} · {CAFE_FULL_ADDRESS}</p>
+              <p>GSTIN: {GSTIN} · FSSAI: {FSSAI_LICENSE}</p>
+              <p>Order No: {orderData?.orderNumber || 'AURA-XXXX'} · Invoice Date: {formatDateIN(new Date())}</p>
+              <p className="pt-1 text-[10px]">This is a computer-generated invoice and does not require a signature.</p>
             </div>
 
             {/* Payment Status */}
@@ -361,6 +392,17 @@ function CheckoutSuccessContent() {
             <ArrowRight className="h-5 w-5" />
             View Order Details
           </Link>
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+              `Hello Aura Cafe! I just placed order ${orderData?.orderNumber || ''}. Can you confirm the status?`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-4 text-center font-bold text-white transition hover:bg-[#1eb857]"
+          >
+            <MessageCircle className="h-5 w-5" />
+            Confirm on WhatsApp
+          </a>
           <Link
             href="/menu"
             className="block w-full rounded-xl bg-[#f0ede9] py-4 text-center font-bold text-[#33210d] transition hover:bg-[#e5e2dd]"

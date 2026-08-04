@@ -292,7 +292,7 @@ export default function MenuPage() {
           <div className="w-full max-w-lg overflow-hidden rounded-xl border border-[#e8e4dd] bg-[#fcf9f4] shadow-2xl">
             {/* Modal Header */}
             <div className="relative h-48 w-full bg-[#33210d]">
-              <Image src={activeItem.image} alt={activeItem.name} fill className="object-cover" />
+              <Image src={activeItem.image} alt={activeItem.name} fill sizes="(max-width: 640px) 100vw, 512px" className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1c1c19]/80 via-[#1c1c19]/30 to-transparent" />
               <button
                 onClick={() => setActiveItem(null)}
@@ -411,12 +411,13 @@ export default function MenuPage() {
       {/* The Art of the Brew */}
       <section className="bg-[#f0ede9]">
         <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-5 py-20 md:px-16 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-xl">
-            <img
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
+            <Image
               src={BREW_IMG}
               alt="The pour-over ritual"
-              className="aspect-[4/3] w-full object-cover"
-              loading="lazy"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
             />
           </div>
           <div>

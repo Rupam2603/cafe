@@ -24,16 +24,26 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
-    const socketOrigin = SOCKET_URL.replace(/^https?:\/\//, '').replace(/:\d+$/, '');
-    const socketWs = SOCKET_URL.replace(/^http/, 'ws');
+    const isDev = process.env.NODE_ENV === 'development';
+    // Allow the local socket server (both host aliases) plus any deployed
+    // socket origin from env. Also let React Fast Refresh use eval() in dev.
+    const socketSources = [
+      'http://localhost:5000',
+      'ws://localhost:5000',
+      'http://127.0.0.1:5000',
+      'ws://127.0.0.1:5000',
+    ];
+    if (SOCKET_URL && !socketSources.includes(SOCKET_URL)) {
+      socketSources.push(SOCKET_URL, SOCKET_URL.replace(/^http/, 'ws'));
+    }
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com",
+      `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${isDev ? " 'unsafe-eval'" : ''}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https://images.unsplash.com https://lh3.googleusercontent.com",
-      `connect-src 'self' ${socketWs} wss://${socketOrigin} https://nominatim.openstreetmap.org https://api.razorpay.com https://checkout.razorpay.com`,
-      "frame-src https://checkout.razorpay.com https://www.google.com",
+      `connect-src 'self' ${socketSources.join(' ')} https://nominatim.openstreetmap.org https://api.razorpay.com https://checkout.razorpay.com`,
+      "frame-src https://checkout.razorpay.com https://www.google.com https://maps.google.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

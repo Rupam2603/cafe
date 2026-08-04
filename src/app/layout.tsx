@@ -4,9 +4,11 @@ import { Playfair_Display, Montserrat } from 'next/font/google';
 import { CartProvider } from '@/components/providers/cart-provider';
 import { RoleProvider } from '@/components/providers/role-provider';
 import { AuthProvider } from '@/components/providers/auth-provider';
+import { LanguageProvider } from '@/lib/i18n';
 import { HeaderGate } from '@/components/layout/header-gate';
 import { FooterGate } from '@/components/layout/footer-gate';
 import { CartDrawer } from '@/components/layout/cart-drawer';
+import { WhatsAppButton } from '@/components/layout/whatsapp-button';
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -44,16 +46,19 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfair.variable} ${montserrat.variable}`}>
       <body className="antialiased flex min-h-screen flex-col bg-[#fcf9f4] text-[#1c1c19] selection:bg-[#4b3621] selection:text-[#efe0cd]">
-        <AuthProvider>
-          <RoleProvider>
-            <CartProvider>
-              <HeaderGate />
-              <main className="flex-1">{children}</main>
-              <FooterGate />
-              <CartDrawer />
-            </CartProvider>
-          </RoleProvider>
-        </AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <RoleProvider>
+              <CartProvider>
+                <HeaderGate />
+                <main className="flex-1">{children}</main>
+                <FooterGate />
+                <CartDrawer />
+                <WhatsAppButton />
+              </CartProvider>
+            </RoleProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

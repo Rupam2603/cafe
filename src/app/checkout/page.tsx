@@ -27,6 +27,8 @@ import { useCart } from '@/components/providers/cart-provider';
 import { createOrder } from '@/lib/api';
 import { formatPrice } from '@/lib/utils';
 import { useSession } from 'next-auth/react';
+import { UpiQrCode, generateUpiUri } from '@/components/checkout/upi-qr';
+import { SERVICEABLE_PINCODES } from '@/lib/cafe-constants';
 
 type PaymentMethod = 'razorpay' | 'upi' | 'card' | 'cod';
 
@@ -101,6 +103,19 @@ export default function CheckoutPage() {
     navigator.clipboard.writeText(UPI_MERCHANT_ID);
     setUpiCopied(true);
     setTimeout(() => setUpiCopied(false), 2000);
+  };
+
+  // Pincode delivery availability check (India)
+  const [pincode, setPincode] = useState('');
+  const [pincodeStatus, setPincodeStatus] = useState<'idle' | 'available' | 'unavailable'>('idle');
+
+  const handleCheckPincode = () => {
+    const pin = pincode.trim();
+    if (!/^[1-9][0-9]{5}$/.test(pin)) {
+      setPincodeStatus('idle');
+      return;
+    }
+    setPincodeStatus(SERVICEABLE_PINCODES.includes(pin) ? 'available' : 'unavailable');
   };
 
   const loyaltyPointsInput = parseInt(loyaltyPointsToRedeem || '0', 10);
@@ -459,6 +474,44 @@ export default function CheckoutPage() {
                     />
                   </div>
                 )}
+                {orderType === 'delivery' && (
+                  <div>
+                    <label className="mb-1.5 block text-xs font-bold uppercase text-[#4e453d]">
+                      Check Delivery by Pincode
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={pincode}
+                        onChange={(e) => {
+                          setPincode(e.target.value.replace(/\D/g, ''));
+                          setPincodeStatus('idle');
+                        }}
+                        placeholder="e.g. 712250"
+                        className="w-full rounded-xl border border-[#d2c4ba] bg-[#f6f3ee] px-4 py-2.5 text-sm text-[#33210d] focus:outline-none focus:ring-2 focus:ring-[#4b3621]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleCheckPincode}
+                        className="shrink-0 rounded-xl bg-[#4b3621] px-4 py-2.5 text-xs font-bold text-[#efe0cd] transition hover:bg-[#33210d]"
+                      >
+                        Check
+                      </button>
+                    </div>
+                    {pincodeStatus === 'available' && (
+                      <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-emerald-600">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Great! We deliver to pincode {pincode}.
+                      </p>
+                    )}
+                    {pincodeStatus === 'unavailable' && (
+                      <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-red-500">
+                        <AlertCircle className="h-3.5 w-3.5" /> Sorry, we don&rsquo;t currently deliver to {pincode}. Try pickup instead.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -564,25 +617,27 @@ export default function CheckoutPage() {
                 <div className="space-y-4 animate-in fade-in duration-300">
                   <div className="p-5 rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-950/40 dark:to-indigo-950/40 border border-violet-200 dark:border-violet-800/50 space-y-4">
                     <div className="flex flex-col sm:flex-row items-center gap-4">
-                      <div className="w-36 h-36 bg-white dark:bg-stone-900 rounded-2xl border-2 border-dashed border-violet-300 dark:border-violet-700 flex flex-col items-center justify-center p-2 relative shrink-0">
-                        <div className="grid grid-cols-5 gap-1">
-                          {Array.from({ length: 25 }, (_, i) => (
-                            <div
-                              key={i}
-                              className={`w-4 h-4 rounded-sm ${i % 2 === 0 || i % 7 === 0 ? 'bg-violet-600 dark:bg-violet-400' : 'bg-transparent'}`}
-                            />
-                          ))}
-                        </div>
-                        <QrCode className="w-5 h-5 text-violet-500 absolute bottom-1 right-1" />
+                      <div className="relative shrink-0">
+                        <UpiQrCode
+                          value={generateUpiUri({
+                            vpa: UPI_MERCHANT_ID,
+                            name: 'Aura Cafe',
+                            amount: effectiveTotal,
+                            note: 'Aura Cafe order',
+                          })}
+                          size={144}
+                        />
+                        <QrCode className="w-5 h-5 text-violet-500 absolute bottom-2 right-2 rounded-md bg-white p-0.5" />
                       </div>
 
                       <div className="space-y-2 text-center sm:text-left">
                         <div className="inline-block rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-violet-700 dark:text-violet-300">
                           Razorpay UPI Gateway
                         </div>
-                        <h3 className="text-sm font-bold text-[#33210d]">Pay via Google Pay, PhonePe, Paytm, or BHIM</h3>
+                        <h3 className="text-sm font-bold text-[#33210d]">Scan with Google Pay, PhonePe, Paytm, or BHIM</h3>
                         <p className="text-xs leading-relaxed text-[#4e453d]">
-                          Clicking &ldquo;Pay with Razorpay UPI&rdquo; below will trigger the secure Razorpay modal with seamless UPI QR & App redirect options.
+                          Scan the QR with any UPI app, or click &ldquo;Pay with Razorpay UPI&rdquo; below for the secure
+                          Razorpay modal with app-redirect options.
                         </p>
                         <div className="flex items-center gap-2 justify-center pt-1 sm:justify-start">
                           <span className="rounded-md border border-[#e8e4dd] bg-[#fcf9f4] px-2 py-1 font-mono text-[10px] text-[#4e453d]">
@@ -726,8 +781,16 @@ export default function CheckoutPage() {
                   <span>Subtotal</span>
                   <span>{formatPrice(subtotal)}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Estimated Tax</span>
+                <div className="flex justify-between pl-3 text-[11px] text-[#7a7065]">
+                  <span>CGST (4.13%)</span>
+                  <span>{formatPrice(Math.round((tax / 2) * 100) / 100)}</span>
+                </div>
+                <div className="flex justify-between pl-3 text-[11px] text-[#7a7065]">
+                  <span>SGST (4.13%)</span>
+                  <span>{formatPrice(Math.round((tax / 2) * 100) / 100)}</span>
+                </div>
+                <div className="flex justify-between border-t border-[#e8e4dd]/60 pt-1">
+                  <span>GST Total</span>
                   <span>{formatPrice(tax)}</span>
                 </div>
                 {orderType === 'delivery' && (
